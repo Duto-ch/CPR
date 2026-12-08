@@ -2,15 +2,14 @@ import type { Card, Grade } from '../data/schema.ts';
 import type { OpenSlot } from './comboBook.ts';
 import type { GameData } from './data.ts';
 import type { Effects } from './effects.ts';
-import type { EventBus, HandCard } from './events.ts';
+import type { EventBus, HandCard, Source } from './events.ts';
 import { PackGenerator } from './packGenerator.ts';
 import { PriceCalculator, type PriceBreakdown } from './price.ts';
 import type { Profile } from './profile.ts';
 import { Run } from './run.ts';
 import { Merchant } from './shop.ts';
 
-/** Which card an action uses: the front card of the opened pack, or a binder storage pocket. */
-export type Source = 'hand' | number;
+export type { Source } from './events.ts';
 
 /** Every player command of a run. Throws on a move the rules don't allow; the UI only offers allowed moves. */
 export class StageController {
@@ -22,12 +21,13 @@ export class StageController {
   private readonly prices = new PriceCalculator();
   private readonly merchant: Merchant;
 
-  constructor(data: GameData, profile: Profile, bus: EventBus, seed: number) {
+  /** `packs` is replaceable so a dev preview can deal chosen rarities. */
+  constructor(data: GameData, profile: Profile, bus: EventBus, seed: number, packs = new PackGenerator(data)) {
     this.data = data;
     this.profile = profile;
     this.bus = bus;
     this.run = new Run(data, seed);
-    this.packs = new PackGenerator(data);
+    this.packs = packs;
     this.merchant = new Merchant(data);
     this.startStage();
   }
@@ -101,7 +101,7 @@ export class StageController {
     r.money += price.total;
     r.binder.book.recordSale(price.card, this.fx, this.data.economy.masteryGrowth);
     this.take(from);
-    this.bus.emit({ type: 'cardSold', price });
+    this.bus.emit({ type: 'cardSold', price, from });
     this.after();
     return price;
   }
@@ -113,7 +113,7 @@ export class StageController {
     const book = this.run.binder.book;
     const done = book.register(card, comboId, slot, this.fx, this.data.economy.masteryGrowth);
     this.take(from);
-    this.bus.emit({ type: 'comboRegistered', card: card.id, combo: comboId, slot });
+    this.bus.emit({ type: 'comboRegistered', card: card.id, combo: comboId, slot, from });
     if (done) {
       const tickets = book.get(comboId).def.tickets;
       this.run.comboTickets += tickets;

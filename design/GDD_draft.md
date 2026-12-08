@@ -1,8 +1,35 @@
-# 카드팩 로그라이크 — 기획 검토 v0.9 (M1 완료)
+# 카드팩 로그라이크 — 기획 검토 v0.10 (M2 완료)
 
 > 숫자는 `balance_sim.py`(Monte Carlo, 1,000런)로 검증한 초안 값입니다. 재현: `python3 balance_sim.py 1000`
 > M1부터는 게임 코드의 시뮬이 기준입니다. 재현: `game/`에서 `npm run sim -- 3000 1`. `balance_sim.py`는 v0.7 참고용으로 고정했습니다.
 > 시뮬은 단순한 탐욕 봇 기준이라, 실제 사람 플레이 감각은 프로토타입에서 다시 맞춰야 합니다.
+
+## v0.10 변경점 — M2: 팩 개봉과 공개 연출
+
+- **브라우저에서 플레이할 수 있습니다**: `game/`에서 `npm run dev`. 스테이지 진행, 팩 개봉·구매, 판매, 족보 등록, 보관, 결산, 게임 오버까지 한 런을 끝까지 할 수 있습니다.
+- **뷰 코드**(`game/src/view/`): three.js 씬, 카드·팩, 레어도별 공개 연출, DOM HUD, Web Audio 효과음. 11-2절 다이어그램의 뷰 부분을 코드에 맞게 고쳤습니다.
+- **9절 연출표를 구현했습니다.** C~UR은 `TierReveal` 하나가 레어도별 설정표로 처리하고, GR만 `GRReveal`로 따로 만들었습니다(시간 정지 → 균열 → 산산조각 → 풀아트 튀어나옴 → 빛기둥 → 코인 샤워).
+  - 연출 길이는 `rarities.json`의 `revealSeconds`를 그대로 씁니다.
+  - 같은 레어도가 연속으로 나오면 강도를 15%씩 낮춥니다(최저 55%).
+  - 연출 속도 1×/2×/스킵 버튼이 있고, 연출 중에 클릭하면 남은 연출을 건너뜁니다.
+- **팩 단계 예고**: 팩에 SSR 이상이 있으면 뜯기 전에 팩이 금빛으로 빛나고, 갓팩이면 무지갯빛 오라와 전용 징글이 나옵니다.
+- **판매 연출**: 판매대에서 `기본가 → ×시세 → ×족보…` 단계마다 숫자가 올라가고 효과음 피치가 반음씩 올라갑니다. 납부금을 처음 넘기면 "납부금 달성!"이 뜹니다.
+- **임시로 둔 것** (나중 마일스톤에서 교체):
+  - 일러스트와 프레임은 코드로 그린 임시 그림입니다(속성 색 그라데이션 + 실루엣, 레어도별 프레임 재질). NAIA 일러스트와 ChatGPT 프레임이 나오면 텍스처만 바꿉니다.
+  - 효과음은 Web Audio로 합성한 임시 소리입니다. 갓팩의 "BGM 전환"은 징글로 대신했고, BGM은 M5에서 넣습니다.
+  - 바인더는 보관 칸 8개 목록과 우클릭 메뉴(족보 등록·보관·판매)만 있습니다. 3D 바인더 책은 M3입니다.
+  - 잡상인은 진열만 보여 주고 "다음 스테이지" 버튼만 있습니다. 굿즈 거래와 QSA 감정 화면은 M4입니다.
+- **9절과 달라진 점**: GR의 풀아트는 프레임 밖으로 튀어나왔다가 좌우로 흔들린 뒤(패럴랙스) 다시 프레임 안으로 들어갑니다. 계속 튀어나와 있으면 이름과 레어도 표시를 가리기 때문입니다.
+- **세로 화면**: 카드를 위쪽에 두고, 아래에서부터 버튼 → 판매대(한 줄) → 보관 칸 4×2 → 족보 힌트 순으로 쌓습니다.
+- **개발용 미리보기** (`npm run dev`에서만 동작):
+  - `?pack=GR,UR,SSR|SR,SR`: 첫 팩들에 이 레어도를 넣습니다(`|`로 팩 구분).
+  - `?god`: 처음 산 팩이 갓팩입니다.
+  - `?seed=123`: 같은 런을 다시 재현합니다.
+- **도메인 변경 3개** (테스트 28개 그대로 통과):
+  - `cardSold`·`comboRegistered` 이벤트에 출처(`from`: 맨 앞 카드 또는 보관 칸 번호)를 넣었습니다. 뷰가 어느 카드를 날려 보낼지 알아야 하기 때문입니다.
+  - `EventBus.onAny()`: 뷰가 모든 이벤트를 순서대로 받습니다.
+  - `StageController`가 팩 생성기를 주입받을 수 있습니다(미리보기용).
+- **확인한 것**: 헤드리스 브라우저로 C~GR 연출을 단계별로 캡처해 확인했고, 스킵 속도로 한 런을 끝까지(8스테이지 게임 오버 → 새 런) UI로 플레이해 콘솔 오류가 없음을 확인했습니다. 휴대폰 세로 화면(390×664)도 확인했습니다.
 
 ## v0.9 변경점 — M1: 도메인과 시뮬을 게임 코드로 이식
 
@@ -783,24 +810,49 @@ classDiagram
     }
   }
   namespace View {
+    class Scene3D {
+      +ticker: Ticker
+      +toWorld(nx, ny) Vector3
+      +shake(amount)
+    }
     class RevealDirector {
-      +play(event) Promise
+      +busy: boolean
+      +push(event)
+      +skip()
     }
     class IRevealEffect {
       <<interface>>
-      +play(cardView) Promise
+      +play(cardView, ctx) Promise
     }
-    class TierReveal
+    class TierReveal {
+      C~UR, TIER_STYLES 표
+    }
     class GRReveal
-    class GodPackReveal
-    class SlabReveal
-    class CardView {
-      frame, art, texts, newBadge
+    class SlabReveal {
+      M4
     }
-    class BinderView
-    class Hud
+    class PackView {
+      body, strip, glow
+    }
+    class CardView {
+      group, body(뒤집힘), art, glow, rays
+      fx: holo, rainbow, dark
+    }
+    class Fx {
+      +burst() / pillar() / flash()
+      +stamp() / lightning() / crack()
+    }
+    class BinderView {
+      M3
+    }
+    class Hud {
+      +act(command)
+      +openCardMenu(from)
+      +rollup(price) Promise
+      +banner(text) Promise
+    }
     class AudioDirector {
-      +cue(name, intensity)
+      +cue(name, intensity, step)
     }
   }
   Run *-- Binder
@@ -824,16 +876,19 @@ classDiagram
   PriceCalculator ..> ComboBook
   PriceCalculator ..> Effects
   PackGenerator ..> Effects
-  EventBus ..> RevealDirector
-  EventBus ..> Hud
-  EventBus ..> BinderView
+  EventBus ..> RevealDirector : onAny
   RevealDirector --> IRevealEffect
   IRevealEffect <|.. TierReveal
   IRevealEffect <|.. GRReveal
-  IRevealEffect <|.. GodPackReveal
   IRevealEffect <|.. SlabReveal
+  RevealDirector --> PackView
   RevealDirector --> CardView
+  RevealDirector --> Hud
+  RevealDirector --> Fx
   RevealDirector --> AudioDirector
+  RevealDirector --> Scene3D
+  Hud ..> StageController : 플레이어 명령
+  RevealDirector ..> BinderView
 ```
 
 - **도메인**(왼쪽)은 three.js에 의존하지 않는 순수 TypeScript입니다. 뷰는 `EventBus`로만 도메인을 봅니다.
@@ -846,6 +901,12 @@ classDiagram
   - 족보 숙련도는 판매 횟수 대신 현재 배율(`mult`)로 들고 있습니다. 완성 트로피 굿즈도 같은 값에 더해집니다.
   - 카드 명령은 `from`으로 대상 카드를 받습니다: `'hand'`(팩에서 공개된 맨 앞 카드) 또는 보관 칸 번호.
   - 시뮬 봇(`src/sim/bot.ts`)은 클래스가 아니라 함수이고, UI와 같은 `StageController` 명령만 씁니다.
+- **M2에서 바뀐 점** (뷰):
+  - `RevealDirector`가 `EventBus.onAny()`로 모든 이벤트를 받아 **줄을 세워 하나씩** 재생합니다. 도메인은 명령 즉시 상태를 바꾸고, 뷰는 줄이 빌 때까지 플레이어 입력을 막아서 화면이 도메인을 따라잡게 합니다.
+  - 갓팩 연출은 카드가 아니라 팩에 붙으므로 `GodPackReveal` 클래스 대신 팩 개봉 단계(`PackView` 오라)에서 처리합니다. `IRevealEffect` 구현은 `TierReveal`, `GRReveal`, 그리고 M4의 `SlabReveal`입니다.
+  - UR은 계획대로 `TierReveal`의 설정(`spin`)으로 처리됐습니다.
+  - 모든 애니메이션은 `Ticker` 하나로 돌고, 연출 속도(1×/2×/스킵)는 `Ticker.speed` 하나로 조절합니다.
+  - 플레이어 명령은 `Hud`(버튼, 메뉴)와 `main.ts`(캔버스 클릭·스와이프)가 `StageController`를 직접 부릅니다.
 
 ### 11-3. 스테이지 흐름
 
@@ -889,8 +950,8 @@ stateDiagram-v2
 | `marketRolled` | 카드별 시세와 등락 | BinderView |
 | `packOpened` | 카드 7장, 갓팩 여부 | RevealDirector(GodPackReveal) |
 | `cardRevealed` | 카드, NEW 여부, 레어도 | RevealDirector, CardView(NEW 배지) |
-| `cardSold` | 카드, 계산 단계 목록, 최종가 | RevealDirector(롤업), Hud |
-| `cardStored` / `comboRegistered` | 카드, 족보, 슬롯 | BinderView |
+| `cardSold` | 카드, 계산 단계 목록, 최종가, 출처(맨 앞 카드 / 보관 칸) | RevealDirector(롤업), Hud |
+| `cardStored` / `comboRegistered` | 카드, 족보, 슬롯, 출처(등록만) | RevealDirector(바인더로 날아감), BinderView |
 | `comboCompleted` | 족보, 받은 티켓 | RevealDirector, BinderView |
 | `gradingSubmitted` | 카드, 수수료(튜토리얼은 0) | BinderView, Hud |
 | `packBought` | 가격, 남은 재고 | Hud |
@@ -979,4 +1040,4 @@ UML 갱신(Mermaid) → 구현 → 단위 테스트 + 밸런스 시뮬(허용 �
 2. 약한·강한 굿즈 조정(커먼 스티커팩, 갓 팩 프레스기, 굿즈샵 쇼핑백, 바인더 확장 포켓). 봇이 티켓 가치(재고 남기기)를 계산하도록 개선합니다.
 3. ~~데이터 스키마(JSON)와 UML 확정~~ → v0.8에서 확정(11절)
 4. 아트(빌드와 병행 가능): 레어도별 임시 프레임 8종(ChatGPT) → 캐릭터별 기준 이미지 30장(NAIA) → 나머지 일러스트 90장(NAIA)
-5. ~~M1: 도메인과 시뮬을 테스트로 이식~~ → v0.9에서 완료 → M2: 팩 개봉과 공개 연출 → M3: 바인더 → M4: 잡상인·굿즈·QSA 감정 → M5: 연출·사운드 폴리시
+5. ~~M1: 도메인과 시뮬을 테스트로 이식~~ → v0.9에서 완료 → ~~M2: 팩 개봉과 공개 연출~~ → v0.10에서 완료 → M3: 바인더 → M4: 잡상인·굿즈·QSA 감정 → M5: 연출·사운드 폴리시
