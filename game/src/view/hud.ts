@@ -27,6 +27,7 @@ export class Hud {
   private readonly ticker: Ticker;
   private readonly audio: AudioDirector;
   private rollupId = 0;
+  private bannerId = 0;
 
   constructor(data: GameData, ticker: Ticker, audio: AudioDirector) {
     this.data = data;
@@ -181,15 +182,16 @@ export class Hud {
       await this.ticker.tween(0.16, (t) => { total.textContent = fmt(from + (v - from) * t); }, linear);
     }
     total.textContent = fmt(price.total);
-    void this.ticker.wait(1.6).then(() => { if (id === this.rollupId) el.classList.remove('show'); });
+    setTimeout(() => { if (id === this.rollupId) el.classList.remove('show'); }, 1600); // real time: stays readable at skip speed
   }
 
   async banner(title: string, sub = ''): Promise<void> {
     const el = $('banner');
     el.innerHTML = `<b>${title}</b><span>${sub}</span>`;
     el.classList.add('show');
+    const id = ++this.bannerId;
+    setTimeout(() => { if (id === this.bannerId) el.classList.remove('show'); }, 1100); // real time, like the rollup
     await this.ticker.wait(1.1);
-    el.classList.remove('show');
   }
 
   /** shortcut: the merchant only lists its offer; buying goods comes with M4. */
@@ -229,7 +231,7 @@ export class Hud {
       } else {
         const card = this.data.card.get(it.card)!;
         const name = this.data.characters.find((ch) => ch.id === card.char)!.name;
-        const price = it.state === 'grading' ? 'QSA 감정 중' : fmt(c.quote(i).total);
+        const price = it.state === 'grading' ? 'QSA 감정 중' : r.status === 'playing' ? fmt(c.quote(i).total) : ''; // quote() only works mid-stage
         b.innerHTML = `<b>${name}</b> <i class="r-${card.rarity}">${card.rarity}</i><small>${price}</small>`;
         b.disabled = busy || it.state === 'grading';
         b.title = '클릭: 판매 · 우클릭: 족보 등록';

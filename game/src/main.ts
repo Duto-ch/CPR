@@ -19,8 +19,16 @@ const query = new URLSearchParams(location.search);
 
 function loadProfile(): Profile {
   try {
-    const save = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null') as SaveProfile | null;
-    return save?.version === 1 && Array.isArray(save.collection) ? Profile.fromSave(save) : new Profile();
+    const save = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null') as Partial<SaveProfile> | null;
+    if (save?.version !== 1) return new Profile();
+    // user-editable storage: default bad fields instead of dropping the whole save (the collection is progress)
+    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    return Profile.fromSave({
+      version: 1,
+      gradingTutorialDone: save.gradingTutorialDone === true,
+      collection: (Array.isArray(save.collection) ? save.collection : []).filter((id): id is CardId => typeof id === 'string' && data.card.has(id as CardId)),
+      runsPlayed: num(save.runsPlayed), bestStage: num(save.bestStage), clears: num(save.clears),
+    });
   } catch {
     return new Profile(); // unreadable save: start fresh rather than refuse to load
   }
@@ -58,7 +66,7 @@ function newRun(): void {
   bus.onAny((e) => director.push(e));
   bus.on('stageSettled', save);
   bus.on('runEnded', save);
-  const seed = Number(query.get('seed')) || (Math.random() * 2 ** 31) >>> 0;
+  const seed = query.has('seed') ? Number(query.get('seed')) : (Math.random() * 2 ** 31) >>> 0;
   const packs = import.meta.env.DEV && query.get('pack') ? new PreviewPacks(data, query.get('pack')!) : undefined;
   ctrl = new StageController(data, profile, bus, seed, packs);
   if (import.meta.env.DEV && query.has('god')) {

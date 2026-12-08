@@ -108,10 +108,10 @@ export class RevealDirector {
     while (this.queue.length) {
       try {
         await this.play(this.queue.shift()!);
+        this.hud.refresh();
       } catch (err) {
-        console.error(err);
+        console.error(err); // keep draining: a stuck queue would lock all input
       }
-      this.hud.refresh();
     }
     this.running = false;
     this.scene.ticker.speed = this.hud.speed;
