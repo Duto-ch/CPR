@@ -1,0 +1,101 @@
+import * as THREE from 'three';
+
+type Task = (dt: number) => boolean | void; // return true when finished
+
+export const easeOut = (t: number) => 1 - (1 - t) ** 3;
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+export const linear = (t: number) => t;
+
+/** Runs every animation. `speed` is the 1x / 2x / skip setting: Infinity finishes everything on the next frame. */
+export class Ticker {
+  speed = 1;
+  private readonly tasks = new Set<Task>();
+
+  add(task: Task): void {
+    this.tasks.add(task);
+  }
+
+  update(realDt: number): void {
+    const dt = this.speed === Infinity ? 1e3 : realDt * this.speed;
+    for (const t of [...this.tasks]) if (t(dt)) this.tasks.delete(t);
+  }
+
+  tween(seconds: number, fn: (t: number) => void, ease = easeOut): Promise<void> {
+    return new Promise((resolve) => {
+      let elapsed = 0;
+      this.add((dt) => {
+        elapsed += dt;
+        const t = seconds <= 0 ? 1 : Math.min(1, elapsed / seconds);
+        fn(ease(t));
+        if (t < 1) return false;
+        resolve();
+        return true;
+      });
+    });
+  }
+
+  wait(seconds: number): Promise<void> {
+    return this.tween(seconds, () => {});
+  }
+}
+
+/** Shared clock for card shaders (holo shimmer). */
+export const TIME = { value: 0 };
+
+/** Renderer, camera and frame loop. The camera backs off on narrow screens so the play area always fits. */
+export class Scene3D {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  readonly ticker = new Ticker();
+  readonly background = new THREE.Color('#151a26');
+  zoom = 0;                       // 0..1, pushes the camera in a little
+  private distance = 10;
+  private lift = 0;                // portrait: aim lower so the cards sit above the bottom panels
+  private shakeAmp = 0;
+  private readonly timer = new THREE.Timer();
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.scene.background = this.background;
+    this.resize();
+    addEventListener('resize', () => this.resize());
+    this.renderer.setAnimationLoop((time) => this.frame(time));
+  }
+
+  /** Point on the plane z = `z` under screen position (nx, ny) in -1..1. */
+  toWorld(nx: number, ny: number, z = 0): THREE.Vector3 {
+    const cam = this.camera.position;
+    const dir = new THREE.Vector3(nx, ny, 0.5).unproject(this.camera).sub(cam).normalize();
+    return cam.clone().add(dir.multiplyScalar((z - cam.z) / dir.z));
+  }
+
+  shake(amount: number): void {
+    this.shakeAmp = Math.max(this.shakeAmp, amount);
+  }
+
+  private resize(): void {
+    const w = innerWidth;
+    const h = innerHeight;
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const portrait = this.camera.aspect < 1;
+    this.distance = Math.max(4.8 / t, (portrait ? 3.6 : 6.4) / t / this.camera.aspect); // landscape fits 12.8 x 9.6
+    this.lift = portrait ? -0.34 * this.distance * t : 0;
+    this.camera.updateProjectionMatrix();
+  }
+
+  private frame(time: number): void {
+    this.timer.update(time);
+    const dt = Math.min(this.timer.getDelta(), 0.1);
+    TIME.value += dt;
+    this.ticker.update(dt);
+    this.shakeAmp = Math.max(0, this.shakeAmp - dt * 0.6);
+    const s = this.shakeAmp;
+    this.camera.position.set((Math.random() - 0.5) * s, this.lift + (Math.random() - 0.5) * s, this.distance * (1 - 0.08 * this.zoom));
+    this.camera.lookAt(0, this.lift, 0);
+    this.renderer.render(this.scene, this.camera);
+  }
+}
