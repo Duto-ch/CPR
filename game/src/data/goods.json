@@ -1,0 +1,353 @@
+{
+  "goods": [
+    {
+      "id": "can-badge-red",
+      "name": "캔뱃지(레드)",
+      "star": 1,
+      "effect": {
+        "type": "attrSaleMult",
+        "attr": "RED",
+        "mult": 1.5
+      }
+    },
+    {
+      "id": "can-badge-green",
+      "name": "캔뱃지(그린)",
+      "star": 1,
+      "effect": {
+        "type": "attrSaleMult",
+        "attr": "GREEN",
+        "mult": 1.5
+      }
+    },
+    {
+      "id": "can-badge-blue",
+      "name": "캔뱃지(블루)",
+      "star": 1,
+      "effect": {
+        "type": "attrSaleMult",
+        "attr": "BLUE",
+        "mult": 1.5
+      }
+    },
+    {
+      "id": "common-sticker-pack",
+      "name": "커먼 스티커팩",
+      "star": 1,
+      "effect": {
+        "type": "raritySaleMult",
+        "rarities": [
+          "C",
+          "U"
+        ],
+        "mult": 2.5
+      }
+    },
+    {
+      "id": "card-sleeve",
+      "name": "카드 슬리브",
+      "star": 1,
+      "effect": {
+        "type": "marketRange",
+        "lo": 1.0
+      }
+    },
+    {
+      "id": "coupon-keyring",
+      "name": "할인 쿠폰 키링",
+      "star": 1,
+      "effect": {
+        "type": "packEscalation",
+        "total": 1.3
+      }
+    },
+    {
+      "id": "photocard",
+      "name": "포토카드",
+      "star": 1,
+      "effect": {
+        "type": "newSaleMult",
+        "mult": 1.5
+      }
+    },
+    {
+      "id": "piggy-bank",
+      "name": "돼지 저금통",
+      "star": 1,
+      "effect": {
+        "type": "interestRate",
+        "total": 0.3
+      }
+    },
+    {
+      "id": "ticket-holder",
+      "name": "티켓 홀더",
+      "star": 1,
+      "effect": {
+        "type": "settleTickets",
+        "total": 3
+      }
+    },
+    {
+      "id": "acrylic-stand-red",
+      "name": "아크릴 스탠드(레드)",
+      "star": 2,
+      "effect": {
+        "type": "attrWeightAndSale",
+        "attr": "RED",
+        "weight": 2,
+        "mult": 1.3
+      }
+    },
+    {
+      "id": "acrylic-stand-green",
+      "name": "아크릴 스탠드(그린)",
+      "star": 2,
+      "effect": {
+        "type": "attrWeightAndSale",
+        "attr": "GREEN",
+        "weight": 2,
+        "mult": 1.3
+      }
+    },
+    {
+      "id": "acrylic-stand-blue",
+      "name": "아크릴 스탠드(블루)",
+      "star": 2,
+      "effect": {
+        "type": "attrWeightAndSale",
+        "attr": "BLUE",
+        "weight": 2,
+        "mult": 1.3
+      }
+    },
+    {
+      "id": "toploader",
+      "name": "탑로더",
+      "star": 2,
+      "effect": {
+        "type": "raritySaleMult",
+        "rarities": [
+          "RR",
+          "SR"
+        ],
+        "mult": 2
+      }
+    },
+    {
+      "id": "clover-keyring",
+      "name": "네잎클로버 키링",
+      "star": 2,
+      "effect": {
+        "type": "slot5HighOddsMult",
+        "mult": 4
+      }
+    },
+    {
+      "id": "mini-ticker",
+      "name": "미니 시세 전광판",
+      "star": 2,
+      "effect": {
+        "type": "marketRange",
+        "hi": 1.3
+      }
+    },
+    {
+      "id": "binder-pocket",
+      "name": "바인더 확장 포켓",
+      "star": 2,
+      "effect": {
+        "type": "storageSlots",
+        "add": 4
+      }
+    },
+    {
+      "id": "collector-note",
+      "name": "컬렉터 노트",
+      "star": 2,
+      "effect": {
+        "type": "masteryGrowthMult",
+        "mult": 2
+      }
+    },
+    {
+      "id": "shopping-bag",
+      "name": "굿즈샵 쇼핑백",
+      "star": 2,
+      "effect": {
+        "type": "freePacks",
+        "add": 1
+      }
+    },
+    {
+      "id": "acrylic-showcase",
+      "name": "아크릴 진열장",
+      "star": 2,
+      "effect": {
+        "type": "shelfStock",
+        "add": 3
+      }
+    },
+    {
+      "id": "vip-card",
+      "name": "VIP 회원카드",
+      "star": 2,
+      "effect": {
+        "type": "unboughtTickets",
+        "total": 3
+      }
+    },
+    {
+      "id": "glitter-keyring",
+      "name": "반짝이 팩 키링",
+      "star": 2,
+      "effect": {
+        "type": "godRateMult",
+        "mult": 10
+      }
+    },
+    {
+      "id": "scale-figure-red",
+      "name": "스케일 피규어(레드)",
+      "star": 3,
+      "effect": {
+        "type": "attrSaleMult",
+        "attr": "RED",
+        "mult": 3
+      }
+    },
+    {
+      "id": "scale-figure-green",
+      "name": "스케일 피규어(그린)",
+      "star": 3,
+      "effect": {
+        "type": "attrSaleMult",
+        "attr": "GREEN",
+        "mult": 3
+      }
+    },
+    {
+      "id": "scale-figure-blue",
+      "name": "스케일 피규어(블루)",
+      "star": 3,
+      "effect": {
+        "type": "attrSaleMult",
+        "attr": "BLUE",
+        "mult": 3
+      }
+    },
+    {
+      "id": "gold-sleeve",
+      "name": "황금 슬리브",
+      "star": 3,
+      "effect": {
+        "type": "raritySaleMult",
+        "rarities": [
+          "SSR",
+          "UR",
+          "GR"
+        ],
+        "mult": 2
+      }
+    },
+    {
+      "id": "gold-toploader",
+      "name": "골드 탑로더",
+      "star": 3,
+      "effect": {
+        "type": "lowSlotsRPlus",
+        "slots": 2
+      }
+    },
+    {
+      "id": "starlight-holo",
+      "name": "별빛 홀로 스티커",
+      "star": 3,
+      "effect": {
+        "type": "slot67HighOddsMult",
+        "mult": 2.5
+      }
+    },
+    {
+      "id": "bigshot-card",
+      "name": "큰손 명함",
+      "star": 3,
+      "effect": {
+        "type": "marketRange",
+        "lo": 1.0,
+        "hi": 1.5
+      }
+    },
+    {
+      "id": "completion-trophy",
+      "name": "완성 트로피",
+      "star": 3,
+      "effect": {
+        "type": "masteryOnComplete",
+        "sales": 10
+      }
+    },
+    {
+      "id": "life-size-panel",
+      "name": "등신대 패널",
+      "star": 4,
+      "effect": {
+        "type": "allSaleMult",
+        "mult": 2.5
+      }
+    },
+    {
+      "id": "limited-tapestry",
+      "name": "한정판 태피스트리",
+      "star": 4,
+      "effect": {
+        "type": "perComboSaleBonus",
+        "perCombo": 0.2
+      }
+    },
+    {
+      "id": "crystal-figure",
+      "name": "크리스탈 피규어",
+      "star": 4,
+      "effect": {
+        "type": "masteryGrowthMult",
+        "mult": 3
+      }
+    },
+    {
+      "id": "goddess-trophy",
+      "name": "여신의 트로피",
+      "star": 4,
+      "effect": {
+        "type": "grOddsAndSaleMult",
+        "mult": 2.5
+      }
+    },
+    {
+      "id": "autograph-board",
+      "name": "사인 색지",
+      "star": 4,
+      "effect": {
+        "type": "comboBaseAdd",
+        "add": 4
+      }
+    },
+    {
+      "id": "god-pack-press",
+      "name": "갓 팩 프레스기",
+      "star": 4,
+      "effect": {
+        "type": "firstPackGodChance",
+        "chance": 0.2
+      }
+    },
+    {
+      "id": "champion-playmat",
+      "name": "챔피언 플레이매트",
+      "star": 4,
+      "effect": {
+        "type": "slot7NoRR"
+      }
+    }
+  ]
+}

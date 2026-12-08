@@ -1,0 +1,62 @@
+{
+  "layout": [
+    "low",
+    "low",
+    "low",
+    "low",
+    "slot5",
+    "slot6",
+    "slot7"
+  ],
+  "godLayout": [
+    "godLow",
+    "godLow",
+    "godLow",
+    "godLow",
+    "godHigh",
+    "godHigh",
+    "godHigh"
+  ],
+  "tables": {
+    "low": {
+      "C": 75,
+      "U": 22,
+      "R": 3
+    },
+    "slot5": {
+      "R": 70,
+      "RR": 20,
+      "SR": 7,
+      "SSR": 2.5,
+      "UR": 0.4,
+      "GR": 0.1
+    },
+    "slot6": {
+      "RR": 70,
+      "SR": 20,
+      "SSR": 7,
+      "UR": 2.4,
+      "GR": 0.6
+    },
+    "slot7": {
+      "RR": 50,
+      "SR": 28,
+      "SSR": 14,
+      "UR": 6,
+      "GR": 2
+    },
+    "godLow": {
+      "SR": 60,
+      "SSR": 28,
+      "UR": 9,
+      "GR": 3
+    },
+    "godHigh": {
+      "SSR": 55,
+      "UR": 30,
+      "GR": 15
+    }
+  },
+  "godRate": 0.003,
+  "godOnBoughtPacksOnly": true
+}

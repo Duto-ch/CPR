@@ -1,0 +1,124 @@
+{
+  "rarities": [
+    {
+      "id": "C",
+      "order": 0,
+      "basePrice": 0.1,
+      "hp": [
+        60,
+        100
+      ],
+      "atk": [
+        20,
+        50
+      ],
+      "frame": "무광 회색",
+      "revealSeconds": 0.3
+    },
+    {
+      "id": "U",
+      "order": 1,
+      "basePrice": 0.25,
+      "hp": [
+        80,
+        130
+      ],
+      "atk": [
+        30,
+        70
+      ],
+      "frame": "은박",
+      "revealSeconds": 0.35
+    },
+    {
+      "id": "R",
+      "order": 2,
+      "basePrice": 0.6,
+      "hp": [
+        110,
+        160
+      ],
+      "atk": [
+        50,
+        90
+      ],
+      "frame": "푸른 금속",
+      "revealSeconds": 0.5
+    },
+    {
+      "id": "RR",
+      "order": 3,
+      "basePrice": 1.5,
+      "hp": [
+        140,
+        200
+      ],
+      "atk": [
+        70,
+        120
+      ],
+      "frame": "무지개 테두리",
+      "revealSeconds": 0.7
+    },
+    {
+      "id": "SR",
+      "order": 4,
+      "basePrice": 4,
+      "hp": [
+        180,
+        250
+      ],
+      "atk": [
+        100,
+        160
+      ],
+      "frame": "홀로 포일",
+      "revealSeconds": 1.0
+    },
+    {
+      "id": "SSR",
+      "order": 5,
+      "basePrice": 10,
+      "hp": [
+        230,
+        300
+      ],
+      "atk": [
+        140,
+        200
+      ],
+      "frame": "금박 장식",
+      "revealSeconds": 1.6
+    },
+    {
+      "id": "UR",
+      "order": 6,
+      "basePrice": 30,
+      "hp": [
+        280,
+        360
+      ],
+      "atk": [
+        180,
+        250
+      ],
+      "frame": "프리즘 크리스탈",
+      "revealSeconds": 2.5
+    },
+    {
+      "id": "GR",
+      "order": 7,
+      "basePrice": 100,
+      "hp": [
+        350,
+        450
+      ],
+      "atk": [
+        230,
+        320
+      ],
+      "frame": "흑금 (풀아트)",
+      "revealSeconds": 4.0
+    }
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "units": [
+    {
+      "id": "U0",
+      "name": "트리니티 히로인즈",
+      "members": [
+        "R0",
+        "G0",
+        "B0"
+      ]
+    },
+    {
+      "id": "U1",
+      "name": "이클립스 (라이벌즈)",
+      "members": [
+        "R1",
+        "G1",
+        "B1"
+      ]
+    },
+    {
+      "id": "U2",
+      "name": "아카데미 학생회",
+      "members": [
+        "R2",
+        "G2",
+        "B2"
+      ]
+    },
+    {
+      "id": "U3",
+      "name": "메이드 카페 \"세 잔의 홍차\"",
+      "members": [
+        "R3",
+        "G3",
+        "B3"
+      ]
+    },
+    {
+      "id": "U4",
+      "name": "성기사단",
+      "members": [
+        "R4",
+        "G4",
+        "B4"
+      ]
+    },
+    {
+      "id": "U5",
+      "name": "아이돌 유닛 PRISM",
+      "members": [
+        "R5",
+        "G5",
+        "B5"
+      ]
+    },
+    {
+      "id": "U6",
+      "name": "탐정 사무소",
+      "members": [
+        "R6",
+        "G6",
+        "B6"
+      ]
+    },
+    {
+      "id": "U7",
+      "name": "미식 클럽",
+      "members": [
+        "R7",
+        "G7",
+        "B7"
+      ]
+    },
+    {
+      "id": "U8",
+      "name": "세쌍둥이 자매",
+      "members": [
+        "R8",
+        "G8",
+        "B8"
+      ]
+    },
+    {
+      "id": "U9",
+      "name": "정령술사들",
+      "members": [
+        "R9",
+        "G9",
+        "B9"
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "R0",
+      "attr": "RED",
+      "index": 0,
+      "name": "아카네",
+      "role": "메인 히로인",
+      "unit": "U0",
+      "popularity": 1.5,
+      "rarities": [
+        "C",
+        "U",
+        "SSR",
+        "GR"
+      ],
+      "naiaTags": "red hair, very long hair, ponytail, orange eyes, grin, red coat, long coat, black armor, greatsword, flaming sword"
+    },
+    {
+      "id": "R1",
+      "attr": "RED",
+      "index": 1,
+      "name": "스칼렛",
+      "role": "라이벌, 화염 마녀",
+      "unit": "U1",
+      "popularity": 1.3,
+      "rarities": [
+        "C",
+        "U",
+        "SSR",
+        "UR"
+      ],
+      "naiaTags": "white hair, wavy hair, multicolored hair, streaked hair, red eyes, witch hat, black dress, red trim, gothic, holding book, fire"
+    },
+    {
+      "id": "R2",
+      "attr": "RED",
+      "index": 2,
+      "name": "루비",
+      "role": "아카데미 학생회장",
+      "unit": "U2",
+      "popularity": 1.15,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "dark red hair, bob cut, semi-rimless eyewear, uniform, capelet, serious, light smile"
+    },
+    {
+      "id": "R3",
+      "attr": "RED",
+      "index": 3,
+      "name": "홍련",
+      "role": "메이드 카페 점장",
+      "unit": "U3",
+      "popularity": 1.1,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "red hair, long hair, single braid, maid, maid headdress, red dress, apron, holding teapot, steam, smile"
+    },
+    {
+      "id": "R4",
+      "attr": "RED",
+      "index": 4,
+      "name": "브리지트",
+      "role": "성기사단 부단장",
+      "unit": "U4",
+      "popularity": 1.05,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "orange hair, short hair, tall female, toned, plate armor, gold trim, tower shield"
+    },
+    {
+      "id": "R5",
+      "attr": "RED",
+      "index": 5,
+      "name": "미카",
+      "role": "아이돌 PRISM (레드)",
+      "unit": "U5",
+      "popularity": 1.0,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "pink hair, side ponytail, idol, idol clothes, heart, holding microphone, one eye closed"
+    },
+    {
+      "id": "R6",
+      "attr": "RED",
+      "index": 6,
+      "name": "코코",
+      "role": "탐정",
+      "unit": "U6",
+      "popularity": 0.95,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "brown hair, short hair, deerstalker, plaid capelet, holding magnifying glass, smirk"
+    },
+    {
+      "id": "R7",
+      "attr": "RED",
+      "index": 7,
+      "name": "하루",
+      "role": "미식 클럽 셰프",
+      "unit": "U7",
+      "popularity": 0.9,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "orange hair, bandana, chef, white jacket, holding frying pan, fire"
+    },
+    {
+      "id": "R8",
+      "attr": "RED",
+      "index": 8,
+      "name": "이치카",
+      "role": "세쌍둥이 첫째 (활발)",
+      "unit": "U8",
+      "popularity": 0.85,
+      "rarities": [
+        "C",
+        "C",
+        "U",
+        "RR"
+      ],
+      "naiaTags": "red hair, short hair, red ribbon, hair ribbon, energetic, open mouth smile, track jacket"
+    },
+    {
+      "id": "R9",
+      "attr": "RED",
+      "index": 9,
+      "name": "란",
+      "role": "정령술사",
+      "unit": "U9",
+      "popularity": 0.8,
+      "rarities": [
+        "C",
+        "C",
+        "C",
+        "U"
+      ],
+      "naiaTags": "dark red hair, hair bun, cloak, traveler, holding lantern, salamander, spirit"
+    },
+    {
+      "id": "G0",
+      "attr": "GREEN",
+      "index": 0,
+      "name": "실피아",
+      "role": "메인 히로인, 바람의 엘프 궁수",
+      "unit": "U0",
+      "popularity": 1.5,
+      "rarities": [
+        "C",
+        "U",
+        "SSR",
+        "GR"
+      ],
+      "naiaTags": "green hair, long hair, straight hair, elf, pointy ears, green eyes, green cloak, leaf print, holding bow (weapon)"
+    },
+    {
+      "id": "G1",
+      "attr": "GREEN",
+      "index": 1,
+      "name": "베르데",
+      "role": "라이벌, 독초 마녀",
+      "unit": "U1",
+      "popularity": 1.3,
+      "rarities": [
+        "C",
+        "U",
+        "SSR",
+        "UR"
+      ],
+      "naiaTags": "dark green hair, short hair, asymmetrical hair, purple eyes, rose, thorns, green dress, holding vial"
+    },
+    {
+      "id": "G2",
+      "attr": "GREEN",
+      "index": 2,
+      "name": "유리",
+      "role": "학생회 서기, 약초학",
+      "unit": "U2",
+      "popularity": 1.15,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "light green hair, twin braids, round eyewear, uniform, blazer, satchel, herbs"
+    },
+    {
+      "id": "G3",
+      "attr": "GREEN",
+      "index": 3,
+      "name": "모모카",
+      "role": "메이드 카페 파티시에",
+      "unit": "U3",
+      "popularity": 1.1,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "light green hair, bob cut, hair flower, maid, maid headdress, green dress, apron, holding tray, cake"
+    },
+    {
+      "id": "G4",
+      "attr": "GREEN",
+      "index": 4,
+      "name": "에일린",
+      "role": "성기사단 치유 사제",
+      "unit": "U4",
+      "popularity": 1.05,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "blonde hair, green hair, gradient hair, long hair, priestess, white robe, green trim, holding staff"
+    },
+    {
+      "id": "G5",
+      "attr": "GREEN",
+      "index": 5,
+      "name": "나나",
+      "role": "아이돌 PRISM (그린)",
+      "unit": "U5",
+      "popularity": 1.0,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "green hair, short hair, wavy hair, idol, idol clothes, sportswear, dancing"
+    },
+    {
+      "id": "G6",
+      "attr": "GREEN",
+      "index": 6,
+      "name": "아이비",
+      "role": "탐정 사무소 정보원 (해커)",
+      "unit": "U6",
+      "popularity": 0.95,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "green hair, messy hair, hoodie, oversized clothes, headphones, laptop, glowing screen"
+    },
+    {
+      "id": "G7",
+      "attr": "GREEN",
+      "index": 7,
+      "name": "세이지",
+      "role": "미식 클럽 농부·소믈리에",
+      "unit": "U7",
+      "popularity": 0.9,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "green hair, wavy hair, straw hat, overalls, basket, vegetable, holding wine glass"
+    },
+    {
+      "id": "G8",
+      "attr": "GREEN",
+      "index": 8,
+      "name": "니카",
+      "role": "세쌍둥이 둘째 (느긋)",
+      "unit": "U8",
+      "popularity": 0.85,
+      "rarities": [
+        "C",
+        "C",
+        "U",
+        "RR"
+      ],
+      "naiaTags": "green hair, short hair, green ribbon, hair ribbon, sleepy, half-closed eyes, cardigan"
+    },
+    {
+      "id": "G9",
+      "attr": "GREEN",
+      "index": 9,
+      "name": "티아",
+      "role": "정령술사",
+      "unit": "U9",
+      "popularity": 0.8,
+      "rarities": [
+        "C",
+        "C",
+        "C",
+        "U"
+      ],
+      "naiaTags": "green hair, long hair, leaf hair ornament, druid, robe, cat, moss, spirit"
+    },
+    {
+      "id": "B0",
+      "attr": "BLUE",
+      "index": 0,
+      "name": "세레나",
+      "role": "메인 히로인, 바다의 무녀",
+      "unit": "U0",
+      "popularity": 1.5,
+      "rarities": [
+        "C",
+        "U",
+        "SSR",
+        "GR"
+      ],
+      "naiaTags": "blue hair, gradient hair, very long hair, pearl hair ornament, blue eyes, miko, japanese clothes, wave print"
+    },
+    {
+      "id": "B1",
+      "attr": "BLUE",
+      "index": 1,
+      "name": "노엘",
+      "role": "라이벌, 빙결 기사",
+      "unit": "U1",
+      "popularity": 1.3,
+      "rarities": [
+        "C",
+        "U",
+        "SSR",
+        "UR"
+      ],
+      "naiaTags": "white hair, short hair, light blue eyes, armor, ice, holding rapier, serious"
+    },
+    {
+      "id": "B2",
+      "attr": "BLUE",
+      "index": 2,
+      "name": "시온",
+      "role": "학생회 부회장, 전략가",
+      "unit": "U2",
+      "popularity": 1.15,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "dark blue hair, long hair, straight hair, hime cut, uniform, blazer, holding chess piece"
+    },
+    {
+      "id": "B3",
+      "attr": "BLUE",
+      "index": 3,
+      "name": "아오이",
+      "role": "메이드 카페 바리스타",
+      "unit": "U3",
+      "popularity": 1.1,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "blue hair, half updo, maid, maid headdress, blue dress, apron, holding cup, latte art"
+    },
+    {
+      "id": "B4",
+      "attr": "BLUE",
+      "index": 4,
+      "name": "마리나",
+      "role": "성기사단 해군 제독",
+      "unit": "U4",
+      "popularity": 1.05,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "SR"
+      ],
+      "naiaTags": "aqua hair, long hair, military uniform, epaulettes, holding sword, saber (weapon), wind"
+    },
+    {
+      "id": "B5",
+      "attr": "BLUE",
+      "index": 5,
+      "name": "루나",
+      "role": "아이돌 PRISM (블루)",
+      "unit": "U5",
+      "popularity": 1.0,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "light blue hair, long hair, idol, blue dress, stage, stage lights, starry sky"
+    },
+    {
+      "id": "B6",
+      "attr": "BLUE",
+      "index": 6,
+      "name": "클레어",
+      "role": "탐정 사무소 검시관",
+      "unit": "U6",
+      "popularity": 0.95,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "black hair, ponytail, lab coat, holding test tube, serious"
+    },
+    {
+      "id": "B7",
+      "attr": "BLUE",
+      "index": 7,
+      "name": "유키",
+      "role": "미식 클럽 아이스크림 파티시에",
+      "unit": "U7",
+      "popularity": 0.9,
+      "rarities": [
+        "C",
+        "U",
+        "R",
+        "RR"
+      ],
+      "naiaTags": "light blue hair, fluffy hair, chef, winter clothes, parfait, ice cream"
+    },
+    {
+      "id": "B8",
+      "attr": "BLUE",
+      "index": 8,
+      "name": "미츠",
+      "role": "세쌍둥이 셋째 (쿨)",
+      "unit": "U8",
+      "popularity": 0.85,
+      "rarities": [
+        "C",
+        "C",
+        "U",
+        "RR"
+      ],
+      "naiaTags": "blue hair, short hair, blue ribbon, hair ribbon, expressionless, blazer"
+    },
+    {
+      "id": "B9",
+      "attr": "BLUE",
+      "index": 9,
+      "name": "네리",
+      "role": "정령술사",
+      "unit": "U9",
+      "popularity": 0.8,
+      "rarities": [
+        "C",
+        "C",
+        "C",
+        "U"
+      ],
+      "naiaTags": "aqua hair, wavy hair, shawl, witch, jellyfish, water, spirit"
+    }
+  ]
+}

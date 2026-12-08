@@ -1,0 +1,69 @@
+{
+  "company": "QSA",
+  "unlockStage": 4,
+  "feeRate": 0.2,
+  "tutorialFree": true,
+  "lastStageAllowed": 24,
+  "grades": [
+    {
+      "grade": 10,
+      "label": "GEM MINT",
+      "pct": 5,
+      "mult": 15
+    },
+    {
+      "grade": 9,
+      "label": "MINT",
+      "pct": 10,
+      "mult": 5
+    },
+    {
+      "grade": 8,
+      "label": "NM-MT",
+      "pct": 15,
+      "mult": 2
+    },
+    {
+      "grade": 7,
+      "label": "NM",
+      "pct": 15,
+      "mult": 1.5
+    },
+    {
+      "grade": 6,
+      "label": "EX-MT",
+      "pct": 15,
+      "mult": 1.2
+    },
+    {
+      "grade": 5,
+      "label": "EX",
+      "pct": 15,
+      "mult": 1
+    },
+    {
+      "grade": 4,
+      "label": "VG-EX",
+      "pct": 10,
+      "mult": 0.8
+    },
+    {
+      "grade": 3,
+      "label": "VG",
+      "pct": 8,
+      "mult": 0.6
+    },
+    {
+      "grade": 2,
+      "label": "GOOD",
+      "pct": 4,
+      "mult": 0.4
+    },
+    {
+      "grade": 1,
+      "label": "POOR",
+      "pct": 3,
+      "mult": 0.2
+    }
+  ]
+}

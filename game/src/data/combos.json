@@ -1,0 +1,1264 @@
+{
+  "combos": [
+    {
+      "id": "album-R0",
+      "type": "album",
+      "name": "앨범: 아카네",
+      "baseMult": 3.3,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-001"
+        },
+        {
+          "card": "ST-002"
+        },
+        {
+          "card": "ST-003"
+        },
+        {
+          "card": "ST-004"
+        }
+      ]
+    },
+    {
+      "id": "album-R1",
+      "type": "album",
+      "name": "앨범: 스칼렛",
+      "baseMult": 3.3,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-005"
+        },
+        {
+          "card": "ST-006"
+        },
+        {
+          "card": "ST-007"
+        },
+        {
+          "card": "ST-008"
+        }
+      ]
+    },
+    {
+      "id": "album-R2",
+      "type": "album",
+      "name": "앨범: 루비",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-009"
+        },
+        {
+          "card": "ST-010"
+        },
+        {
+          "card": "ST-011"
+        },
+        {
+          "card": "ST-012"
+        }
+      ]
+    },
+    {
+      "id": "album-R3",
+      "type": "album",
+      "name": "앨범: 홍련",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-013"
+        },
+        {
+          "card": "ST-014"
+        },
+        {
+          "card": "ST-015"
+        },
+        {
+          "card": "ST-016"
+        }
+      ]
+    },
+    {
+      "id": "album-R4",
+      "type": "album",
+      "name": "앨범: 브리지트",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-017"
+        },
+        {
+          "card": "ST-018"
+        },
+        {
+          "card": "ST-019"
+        },
+        {
+          "card": "ST-020"
+        }
+      ]
+    },
+    {
+      "id": "album-R5",
+      "type": "album",
+      "name": "앨범: 미카",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-021"
+        },
+        {
+          "card": "ST-022"
+        },
+        {
+          "card": "ST-023"
+        },
+        {
+          "card": "ST-024"
+        }
+      ]
+    },
+    {
+      "id": "album-R6",
+      "type": "album",
+      "name": "앨범: 코코",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-025"
+        },
+        {
+          "card": "ST-026"
+        },
+        {
+          "card": "ST-027"
+        },
+        {
+          "card": "ST-028"
+        }
+      ]
+    },
+    {
+      "id": "album-R7",
+      "type": "album",
+      "name": "앨범: 하루",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-029"
+        },
+        {
+          "card": "ST-030"
+        },
+        {
+          "card": "ST-031"
+        },
+        {
+          "card": "ST-032"
+        }
+      ]
+    },
+    {
+      "id": "album-R8",
+      "type": "album",
+      "name": "앨범: 이치카",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-033"
+        },
+        {
+          "card": "ST-034"
+        },
+        {
+          "card": "ST-035"
+        },
+        {
+          "card": "ST-036"
+        }
+      ]
+    },
+    {
+      "id": "album-R9",
+      "type": "album",
+      "name": "앨범: 란",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-037"
+        },
+        {
+          "card": "ST-038"
+        },
+        {
+          "card": "ST-039"
+        },
+        {
+          "card": "ST-040"
+        }
+      ]
+    },
+    {
+      "id": "album-G0",
+      "type": "album",
+      "name": "앨범: 실피아",
+      "baseMult": 3.3,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-041"
+        },
+        {
+          "card": "ST-042"
+        },
+        {
+          "card": "ST-043"
+        },
+        {
+          "card": "ST-044"
+        }
+      ]
+    },
+    {
+      "id": "album-G1",
+      "type": "album",
+      "name": "앨범: 베르데",
+      "baseMult": 3.3,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-045"
+        },
+        {
+          "card": "ST-046"
+        },
+        {
+          "card": "ST-047"
+        },
+        {
+          "card": "ST-048"
+        }
+      ]
+    },
+    {
+      "id": "album-G2",
+      "type": "album",
+      "name": "앨범: 유리",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-049"
+        },
+        {
+          "card": "ST-050"
+        },
+        {
+          "card": "ST-051"
+        },
+        {
+          "card": "ST-052"
+        }
+      ]
+    },
+    {
+      "id": "album-G3",
+      "type": "album",
+      "name": "앨범: 모모카",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-053"
+        },
+        {
+          "card": "ST-054"
+        },
+        {
+          "card": "ST-055"
+        },
+        {
+          "card": "ST-056"
+        }
+      ]
+    },
+    {
+      "id": "album-G4",
+      "type": "album",
+      "name": "앨범: 에일린",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-057"
+        },
+        {
+          "card": "ST-058"
+        },
+        {
+          "card": "ST-059"
+        },
+        {
+          "card": "ST-060"
+        }
+      ]
+    },
+    {
+      "id": "album-G5",
+      "type": "album",
+      "name": "앨범: 나나",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-061"
+        },
+        {
+          "card": "ST-062"
+        },
+        {
+          "card": "ST-063"
+        },
+        {
+          "card": "ST-064"
+        }
+      ]
+    },
+    {
+      "id": "album-G6",
+      "type": "album",
+      "name": "앨범: 아이비",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-065"
+        },
+        {
+          "card": "ST-066"
+        },
+        {
+          "card": "ST-067"
+        },
+        {
+          "card": "ST-068"
+        }
+      ]
+    },
+    {
+      "id": "album-G7",
+      "type": "album",
+      "name": "앨범: 세이지",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-069"
+        },
+        {
+          "card": "ST-070"
+        },
+        {
+          "card": "ST-071"
+        },
+        {
+          "card": "ST-072"
+        }
+      ]
+    },
+    {
+      "id": "album-G8",
+      "type": "album",
+      "name": "앨범: 니카",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-073"
+        },
+        {
+          "card": "ST-074"
+        },
+        {
+          "card": "ST-075"
+        },
+        {
+          "card": "ST-076"
+        }
+      ]
+    },
+    {
+      "id": "album-G9",
+      "type": "album",
+      "name": "앨범: 티아",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-077"
+        },
+        {
+          "card": "ST-078"
+        },
+        {
+          "card": "ST-079"
+        },
+        {
+          "card": "ST-080"
+        }
+      ]
+    },
+    {
+      "id": "album-B0",
+      "type": "album",
+      "name": "앨범: 세레나",
+      "baseMult": 3.3,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-081"
+        },
+        {
+          "card": "ST-082"
+        },
+        {
+          "card": "ST-083"
+        },
+        {
+          "card": "ST-084"
+        }
+      ]
+    },
+    {
+      "id": "album-B1",
+      "type": "album",
+      "name": "앨범: 노엘",
+      "baseMult": 3.3,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-085"
+        },
+        {
+          "card": "ST-086"
+        },
+        {
+          "card": "ST-087"
+        },
+        {
+          "card": "ST-088"
+        }
+      ]
+    },
+    {
+      "id": "album-B2",
+      "type": "album",
+      "name": "앨범: 시온",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-089"
+        },
+        {
+          "card": "ST-090"
+        },
+        {
+          "card": "ST-091"
+        },
+        {
+          "card": "ST-092"
+        }
+      ]
+    },
+    {
+      "id": "album-B3",
+      "type": "album",
+      "name": "앨범: 아오이",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-093"
+        },
+        {
+          "card": "ST-094"
+        },
+        {
+          "card": "ST-095"
+        },
+        {
+          "card": "ST-096"
+        }
+      ]
+    },
+    {
+      "id": "album-B4",
+      "type": "album",
+      "name": "앨범: 마리나",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-097"
+        },
+        {
+          "card": "ST-098"
+        },
+        {
+          "card": "ST-099"
+        },
+        {
+          "card": "ST-100"
+        }
+      ]
+    },
+    {
+      "id": "album-B5",
+      "type": "album",
+      "name": "앨범: 루나",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-101"
+        },
+        {
+          "card": "ST-102"
+        },
+        {
+          "card": "ST-103"
+        },
+        {
+          "card": "ST-104"
+        }
+      ]
+    },
+    {
+      "id": "album-B6",
+      "type": "album",
+      "name": "앨범: 클레어",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-105"
+        },
+        {
+          "card": "ST-106"
+        },
+        {
+          "card": "ST-107"
+        },
+        {
+          "card": "ST-108"
+        }
+      ]
+    },
+    {
+      "id": "album-B7",
+      "type": "album",
+      "name": "앨범: 유키",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-109"
+        },
+        {
+          "card": "ST-110"
+        },
+        {
+          "card": "ST-111"
+        },
+        {
+          "card": "ST-112"
+        }
+      ]
+    },
+    {
+      "id": "album-B8",
+      "type": "album",
+      "name": "앨범: 미츠",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-113"
+        },
+        {
+          "card": "ST-114"
+        },
+        {
+          "card": "ST-115"
+        },
+        {
+          "card": "ST-116"
+        }
+      ]
+    },
+    {
+      "id": "album-B9",
+      "type": "album",
+      "name": "앨범: 네리",
+      "baseMult": 2.5,
+      "tickets": 0,
+      "slots": [
+        {
+          "card": "ST-117"
+        },
+        {
+          "card": "ST-118"
+        },
+        {
+          "card": "ST-119"
+        },
+        {
+          "card": "ST-120"
+        }
+      ]
+    },
+    {
+      "id": "straight-RED",
+      "type": "straight",
+      "name": "레드 스트레이트",
+      "baseMult": 3.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "C"
+        },
+        {
+          "attr": "RED",
+          "rarity": "U"
+        },
+        {
+          "attr": "RED",
+          "rarity": "R"
+        },
+        {
+          "attr": "RED",
+          "rarity": "RR"
+        },
+        {
+          "attr": "RED",
+          "rarity": "SR"
+        }
+      ]
+    },
+    {
+      "id": "high-RED",
+      "type": "high",
+      "name": "레드 하이 스트레이트",
+      "baseMult": 6.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "RR"
+        },
+        {
+          "attr": "RED",
+          "rarity": "SR"
+        },
+        {
+          "attr": "RED",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "RED",
+          "rarity": "UR"
+        }
+      ]
+    },
+    {
+      "id": "royal-RED",
+      "type": "royal",
+      "name": "레드 로열 스트레이트",
+      "baseMult": 12.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "SR"
+        },
+        {
+          "attr": "RED",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "RED",
+          "rarity": "UR"
+        },
+        {
+          "attr": "RED",
+          "rarity": "GR"
+        }
+      ]
+    },
+    {
+      "id": "straight-GREEN",
+      "type": "straight",
+      "name": "그린 스트레이트",
+      "baseMult": 3.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "GREEN",
+          "rarity": "C"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "U"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "R"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "RR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "SR"
+        }
+      ]
+    },
+    {
+      "id": "high-GREEN",
+      "type": "high",
+      "name": "그린 하이 스트레이트",
+      "baseMult": 6.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "GREEN",
+          "rarity": "RR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "SR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "UR"
+        }
+      ]
+    },
+    {
+      "id": "royal-GREEN",
+      "type": "royal",
+      "name": "그린 로열 스트레이트",
+      "baseMult": 12.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "GREEN",
+          "rarity": "SR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "UR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "GR"
+        }
+      ]
+    },
+    {
+      "id": "straight-BLUE",
+      "type": "straight",
+      "name": "블루 스트레이트",
+      "baseMult": 3.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "BLUE",
+          "rarity": "C"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "U"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "R"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "RR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "SR"
+        }
+      ]
+    },
+    {
+      "id": "high-BLUE",
+      "type": "high",
+      "name": "블루 하이 스트레이트",
+      "baseMult": 6.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "BLUE",
+          "rarity": "RR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "SR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "UR"
+        }
+      ]
+    },
+    {
+      "id": "royal-BLUE",
+      "type": "royal",
+      "name": "블루 로열 스트레이트",
+      "baseMult": 12.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "BLUE",
+          "rarity": "SR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "UR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "GR"
+        }
+      ]
+    },
+    {
+      "id": "tri-C",
+      "type": "tri",
+      "name": "트라이컬러 C",
+      "baseMult": 1.7,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "C"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "C"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "C"
+        }
+      ]
+    },
+    {
+      "id": "tri-U",
+      "type": "tri",
+      "name": "트라이컬러 U",
+      "baseMult": 2.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "U"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "U"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "U"
+        }
+      ]
+    },
+    {
+      "id": "tri-R",
+      "type": "tri",
+      "name": "트라이컬러 R",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "R"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "R"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "R"
+        }
+      ]
+    },
+    {
+      "id": "tri-RR",
+      "type": "tri",
+      "name": "트라이컬러 RR",
+      "baseMult": 3.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "RR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "RR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "RR"
+        }
+      ]
+    },
+    {
+      "id": "tri-SR",
+      "type": "tri",
+      "name": "트라이컬러 SR",
+      "baseMult": 4.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "SR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "SR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "SR"
+        }
+      ]
+    },
+    {
+      "id": "tri-SSR",
+      "type": "tri",
+      "name": "트라이컬러 SSR",
+      "baseMult": 5.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "SSR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "SSR"
+        }
+      ]
+    },
+    {
+      "id": "tri-UR",
+      "type": "tri",
+      "name": "UR 트리니티",
+      "baseMult": 8.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "UR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "UR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "UR"
+        }
+      ]
+    },
+    {
+      "id": "tri-GR",
+      "type": "tri",
+      "name": "신들의 강림",
+      "baseMult": 14.0,
+      "tickets": 1,
+      "slots": [
+        {
+          "attr": "RED",
+          "rarity": "GR"
+        },
+        {
+          "attr": "GREEN",
+          "rarity": "GR"
+        },
+        {
+          "attr": "BLUE",
+          "rarity": "GR"
+        }
+      ]
+    },
+    {
+      "id": "unit-U0",
+      "type": "unit",
+      "name": "트리니티 히로인즈",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R0"
+        },
+        {
+          "char": "G0"
+        },
+        {
+          "char": "B0"
+        }
+      ]
+    },
+    {
+      "id": "unit-U1",
+      "type": "unit",
+      "name": "이클립스 (라이벌즈)",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R1"
+        },
+        {
+          "char": "G1"
+        },
+        {
+          "char": "B1"
+        }
+      ]
+    },
+    {
+      "id": "unit-U2",
+      "type": "unit",
+      "name": "아카데미 학생회",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R2"
+        },
+        {
+          "char": "G2"
+        },
+        {
+          "char": "B2"
+        }
+      ]
+    },
+    {
+      "id": "unit-U3",
+      "type": "unit",
+      "name": "메이드 카페 \"세 잔의 홍차\"",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R3"
+        },
+        {
+          "char": "G3"
+        },
+        {
+          "char": "B3"
+        }
+      ]
+    },
+    {
+      "id": "unit-U4",
+      "type": "unit",
+      "name": "성기사단",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R4"
+        },
+        {
+          "char": "G4"
+        },
+        {
+          "char": "B4"
+        }
+      ]
+    },
+    {
+      "id": "unit-U5",
+      "type": "unit",
+      "name": "아이돌 유닛 PRISM",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R5"
+        },
+        {
+          "char": "G5"
+        },
+        {
+          "char": "B5"
+        }
+      ]
+    },
+    {
+      "id": "unit-U6",
+      "type": "unit",
+      "name": "탐정 사무소",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R6"
+        },
+        {
+          "char": "G6"
+        },
+        {
+          "char": "B6"
+        }
+      ]
+    },
+    {
+      "id": "unit-U7",
+      "type": "unit",
+      "name": "미식 클럽",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R7"
+        },
+        {
+          "char": "G7"
+        },
+        {
+          "char": "B7"
+        }
+      ]
+    },
+    {
+      "id": "unit-U8",
+      "type": "unit",
+      "name": "세쌍둥이 자매",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R8"
+        },
+        {
+          "char": "G8"
+        },
+        {
+          "char": "B8"
+        }
+      ]
+    },
+    {
+      "id": "unit-U9",
+      "type": "unit",
+      "name": "정령술사들",
+      "baseMult": 2.5,
+      "tickets": 1,
+      "slots": [
+        {
+          "char": "R9"
+        },
+        {
+          "char": "G9"
+        },
+        {
+          "char": "B9"
+        }
+      ]
+    },
+    {
+      "id": "grand",
+      "type": "grand",
+      "name": "그랜드 컬렉션",
+      "baseMult": 37.0,
+      "tickets": 3,
+      "slots": [
+        {
+          "card": "ST-003"
+        },
+        {
+          "card": "ST-007"
+        },
+        {
+          "card": "ST-043"
+        },
+        {
+          "card": "ST-047"
+        },
+        {
+          "card": "ST-083"
+        },
+        {
+          "card": "ST-087"
+        },
+        {
+          "card": "ST-008"
+        },
+        {
+          "card": "ST-048"
+        },
+        {
+          "card": "ST-088"
+        },
+        {
+          "card": "ST-004"
+        },
+        {
+          "card": "ST-044"
+        },
+        {
+          "card": "ST-084"
+        }
+      ]
+    }
+  ]
+}
