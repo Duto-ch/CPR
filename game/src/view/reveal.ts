@@ -39,8 +39,8 @@ export const TIER_STYLES: Record<Exclude<Rarity, 'GR'>, TierStyle> = {
   U: { cue: 'chime', glow: '#4cff8a' },
   R: { cue: 'arp3', pre: 'leak', glow: '#4aa3ff', pulse: 0.16 },
   RR: { cue: 'coin', pre: 'shake', glow: '#ffffff', zoom: 0.6 },
-  SR: { cue: 'hit', pre: 'rays', silhouette: true, glow: '#ff9ce6', shake: 0.08,
-    burst: { colors: ['#ffd1f2', '#c6f4ff', '#fff6b8'], count: 70 } },
+  SR: { cue: 'hit', pre: 'rays', silhouette: true, glow: '#b9a2ec', shake: 0.08, // light lavender, as the frame
+    burst: { colors: ['#b9a2ec', '#e6dbfb', '#d3c2f6'], count: 70 } },
   SSR: { cue: 'choir', glow: '#d9b8ff', flash: 0.85, stamp: true,           // pastel holo, as the frame
     burst: { colors: ['#ffd1f2', '#c6f4ff', '#fff6b8', '#d3c6ff', '#bff7e1'], count: 150 } },
   UR: { cue: 'drop', pre: 'storm', spin: true, glow: '#c9b6ff', foil: 0.3, flash: 0.6, shake: 0.14,
