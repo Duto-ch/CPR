@@ -25,8 +25,7 @@ interface TierStyle {
   silhouette?: boolean;                        // flips in dark, then lights up
   spin?: boolean;                              // 360 before landing face up
   glow?: string;
-  holo?: number;
-  rainbow?: number;
+  foil?: number;                               // frame foil, kept weak so the frame material still shows
   pulse?: number;                              // tinted screen pulse
   flash?: number;                              // white screen flash
   zoom?: number;
@@ -38,13 +37,13 @@ interface TierStyle {
 export const TIER_STYLES: Record<Exclude<Rarity, 'GR'>, TierStyle> = {
   C: { cue: 'flip', burst: { colors: ['#ffffff'], count: 16 } },
   U: { cue: 'chime', glow: '#4cff8a' },
-  R: { cue: 'arp3', pre: 'leak', glow: '#4aa3ff', holo: 0.2, pulse: 0.16 },
-  RR: { cue: 'coin', pre: 'shake', glow: '#ffffff', rainbow: 1, zoom: 0.6 },
-  SR: { cue: 'hit', pre: 'rays', silhouette: true, glow: '#ff9ce6', holo: 0.8, shake: 0.08,
+  R: { cue: 'arp3', pre: 'leak', glow: '#4aa3ff', pulse: 0.16 },
+  RR: { cue: 'coin', pre: 'shake', glow: '#ffffff', zoom: 0.6 },
+  SR: { cue: 'hit', pre: 'rays', silhouette: true, glow: '#ff9ce6', shake: 0.08,
     burst: { colors: ['#ffd1f2', '#c6f4ff', '#fff6b8'], count: 70 } },
-  SSR: { cue: 'choir', glow: '#ffd75e', holo: 0.6, flash: 0.85, stamp: true,
+  SSR: { cue: 'choir', glow: '#ffd75e', flash: 0.85, stamp: true,
     burst: { colors: ['#ffd75e', '#fff1b8', '#e0a83a'], count: 150 } },
-  UR: { cue: 'drop', pre: 'storm', spin: true, glow: '#c9b6ff', holo: 1, rainbow: 1, flash: 0.6, shake: 0.14,
+  UR: { cue: 'drop', pre: 'storm', spin: true, glow: '#c9b6ff', foil: 0.3, flash: 0.6, shake: 0.14,
     burst: { colors: ['#ff5f6d', '#ffc371', '#7cf29b', '#5ec8ff', '#c9b6ff'], count: 170, confetti: true } },
 };
 
@@ -94,7 +93,7 @@ export class TierReveal implements IRevealEffect {
     if (s.flash) void ctx.fx.flash('#ffffff', s.flash * k);
     if (s.pulse) void ctx.fx.flash(s.glow!, s.pulse * k, 0.3);
     if (s.shake) ctx.scene.shake(s.shake * k);
-    if (s.stamp) void ctx.fx.stamp(this.rarity, RARITY_COLOR[this.rarity]);
+    if (s.stamp) void ctx.fx.stamp(this.rarity, RARITY_COLOR[this.rarity][0]);
     if (s.burst) {
       const at = card.group.position.clone();
       at.z += 0.3;
@@ -104,8 +103,7 @@ export class TierReveal implements IRevealEffect {
     await ticker.tween(Math.max(0.25, hold * 0.6), (t) => {
       if (s.silhouette) card.fx.dark.value = 1 - t;
       if (s.glow) card.setGlow(s.glow, k * (1 - 0.6 * t));
-      if (s.holo) card.fx.holo.value = s.holo * t;
-      if (s.rainbow) card.fx.rainbow.value = s.rainbow * t;
+      if (s.foil) card.fx.holo.value = s.foil * t;
       ctx.scene.zoom = zoom * Math.sin(t * Math.PI);
       if (s.pre === 'rays') card.rays.rotation.z += 0.004;
     });
@@ -151,7 +149,7 @@ export class GRReveal implements IRevealEffect {
       card.art.position.z = 0.45 * t;
       card.art.scale.setScalar(1 + 0.12 * t);
       card.setGlow('#f2c94c', t);
-      card.fx.holo.value = 0.5 * t;
+      card.fx.holo.value = 0.3 * t; // weak frame foil, as UR
     });
     // sway so the popped-out art separates from the frame (parallax), then settle back so name and rarity show
     await ticker.tween(1.0, (t) => { card.body.rotation.y = 0.28 * Math.sin(t * Math.PI * 2); }, linear);

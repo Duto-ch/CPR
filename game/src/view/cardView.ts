@@ -16,10 +16,10 @@ const vertex = /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * world;
   }`;
 
-// holo: rainbow foil that shifts with the viewing angle; rainbow: rainbow edge; dark: silhouette before the reveal
+// holo: rainbow foil that shifts with the viewing angle; dark: silhouette before the reveal
 const fragment = /* glsl */ `
   uniform sampler2D map;
-  uniform float holo, rainbow, dark, time, edge;
+  uniform float holo, dark, time;
   varying vec2 vUv;
   varying float vFacing;
   vec3 hue(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
@@ -29,8 +29,6 @@ const fragment = /* glsl */ `
     float band = fract((vUv.x + vUv.y) * 1.3 + vFacing * 2.5 + time * 0.12);
     float sparkle = pow(max(0.0, sin((vUv.x * 40.0 + time) * 3.1) * sin((vUv.y * 55.0 - time) * 2.7)), 14.0);
     c.rgb = mix(c.rgb, c.rgb * 0.55 + hue(band) * 0.55, holo * 0.5) + sparkle * holo * 0.7;
-    float d = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
-    c.rgb = mix(c.rgb, hue(fract(vUv.y * 2.0 + vUv.x - time * 0.5)), smoothstep(0.04, 0.0, d) * rainbow * edge);
     c.rgb = mix(c.rgb, vec3(0.02, 0.02, 0.04), dark);
     gl_FragColor = c;
     #include <colorspace_fragment>
@@ -44,18 +42,19 @@ export class CardView {
   readonly art: THREE.Mesh;
   readonly glow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   readonly rays: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  readonly fx = { holo: { value: 0 }, rainbow: { value: 0 }, dark: { value: 0 } };
+  readonly fx = { holo: { value: 0 }, dark: { value: 0 } };
   revealed = false;
   private readonly owned: { dispose(): void }[] = [];
 
   constructor(card: Card, char: Character, isNew: boolean) {
     this.card = card;
-    const material = (map: THREE.Texture, edge: number, transparent: boolean) => this.own(new THREE.ShaderMaterial({
-      uniforms: { map: { value: map }, time: TIME, edge: { value: edge }, ...this.fx },
+    const material = (map: THREE.Texture, transparent: boolean, foil = true) => this.own(new THREE.ShaderMaterial({
+      uniforms: { map: { value: map }, time: TIME, ...this.fx, ...(foil ? {} : { holo: { value: 0 } }) },
       vertexShader: vertex, fragmentShader: fragment, transparent,
     }));
-    this.art = new THREE.Mesh(plane, material(this.own(cardArtTexture(card, char)), 0, false));
-    const face = new THREE.Mesh(plane, material(this.own(cardFaceTexture(card, char, isNew)), 1, true));
+    // normal cards: foil (UR and up) only on the frame; crack-ice holo cards will foil the art too (GDD 4-1)
+    this.art = new THREE.Mesh(plane, material(this.own(cardArtTexture(card, char)), false, false));
+    const face = new THREE.Mesh(plane, material(this.own(cardFaceTexture(card, char, isNew)), true));
     face.position.z = 0.004;
     const back = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: cardBackTexture() }));
     back.rotation.y = Math.PI;

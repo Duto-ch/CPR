@@ -12,8 +12,16 @@ export const ART_WINDOW = { x: 34, y: 92, w: W - 68, h: 470 };
 
 export const ATTR_COLOR: Record<Attr, string> = { RED: '#e2453c', GREEN: '#36a85a', BLUE: '#3b7de0' };
 const ATTR_GLYPH: Record<Attr, string> = { RED: '홍', GREEN: '신', BLUE: '청' };
-export const RARITY_COLOR: Record<Rarity, string> = {
-  C: '#d4d7dc', U: '#eef3f8', R: '#8fc3ff', RR: '#ffffff', SR: '#ffb3ec', SSR: '#ffd75e', UR: '#c9b6ff', GR: '#f2c94c',
+/** Rarity label colors matched to each frame (v0.11), brightened to read on the dark band; drawn as a gradient across the text. */
+export const RARITY_COLOR: Record<Rarity, string[]> = {
+  C: ['#c4c8ce'],
+  U: ['#ffffff', '#b9c2cc', '#eef2f6'],
+  R: ['#8fc3ff', '#d6e8fa', '#6fa4d8'],
+  RR: ['#ffe08a', '#fff1b8', '#d9a640'],                       // gold
+  SR: ['#d3c2f6', '#f3edfd', '#b9a2ec'],                       // light lavender
+  SSR: ['#ffd1f2', '#c6f4ff', '#fff6b8', '#d3c6ff'],           // pastel holo
+  UR: ['#e77781', '#eac086', '#8ee0a3', '#76c0e7', '#af90eb'], // rainbow at 70% saturation
+  GR: ['#f2c94c', '#fff1b8', '#c9a227'],                       // the gold line on the black frame
 };
 
 function canvas(w = W, h = H): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -32,7 +40,7 @@ function texture(c: HTMLCanvasElement): THREE.CanvasTexture {
 
 function gradient(ctx: CanvasRenderingContext2D, stops: string[], x1 = 0, y1 = 0, x2 = W, y2 = H): CanvasGradient {
   const g = ctx.createLinearGradient(x1, y1, x2, y2);
-  stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s));
+  stops.forEach((s, i) => g.addColorStop(i / Math.max(1, stops.length - 1), s));
   return g;
 }
 
@@ -41,16 +49,16 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r);
 }
 
-/** Frame materials from rarities.json: 무광 회색, 은박, 푸른 금속, 무지개 테두리, 홀로 포일, 금박 장식, 프리즘 크리스탈, 흑금. */
+/** Frame materials from rarities.json: 무광 회색, 은박, 푸른 금속, 금박 장식, 연보라 그라데이션, 홀로 포일, 무지개 테두리, 흑금. */
 function frameFill(ctx: CanvasRenderingContext2D, r: Rarity): string | CanvasGradient {
   switch (r) {
     case 'C': return '#7d828a';
     case 'U': return gradient(ctx, ['#eef2f6', '#a9b2bc', '#e3e8ee', '#9aa3ad']);
     case 'R': return gradient(ctx, ['#24507f', '#6fa4d8', '#2d5f93', '#9cc3e6']);
-    case 'RR': return gradient(ctx, ['#ff5f6d', '#ffc371', '#7cf29b', '#5ec8ff', '#a97cff', '#ff5f6d']);
-    case 'SR': return gradient(ctx, ['#ffd1f2', '#c6f4ff', '#fff6b8', '#d3c6ff', '#bff7e1']);
-    case 'SSR': return gradient(ctx, ['#8a5a12', '#ffe08a', '#b8862b', '#fff1b8', '#9c6b1c']);
-    case 'UR': return gradient(ctx, ['#d9f7ff', '#b9a6ff', '#ffffff', '#9fe8ff', '#e6c8ff']);
+    case 'RR': return gradient(ctx, ['#8a5a12', '#ffe08a', '#b8862b', '#fff1b8', '#9c6b1c']); // v0.11: RR and SSR frames swapped
+    case 'SR': return gradient(ctx, ['#b9a2ec', '#e6dbfb', '#a98fe3', '#efe7fd', '#bfa8ef']); // light lavender
+    case 'SSR': return gradient(ctx, ['#ffd1f2', '#c6f4ff', '#fff6b8', '#d3c6ff', '#bff7e1']); // pastel holo foil print
+    case 'UR': return gradient(ctx, ['#e77781', '#eac086', '#8ee0a3', '#76c0e7', '#af90eb', '#e77781']); // rainbow at 70% saturation
     case 'GR': return gradient(ctx, ['#0b0b0d', '#2a2416', '#0b0b0d']);
   }
 }
@@ -62,16 +70,6 @@ export function cardFaceTexture(card: Card, char: Character, isNew: boolean): TH
   ctx.fillStyle = frameFill(ctx, card.rarity);
   roundRect(ctx, 0, 0, W, H, 26);
   ctx.fill();
-  if (card.rarity === 'UR') { // crystal facets
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    for (let i = 0; i < 9; i++) {
-      ctx.beginPath();
-      ctx.moveTo((i * 97) % W, 0);
-      ctx.lineTo(((i * 53) % W) + 60, H);
-      ctx.lineTo(((i * 53) % W) + 10, H);
-      ctx.fill();
-    }
-  }
   if (full) {
     ctx.clearRect(22, 22, W - 44, H - 44);
     ctx.strokeStyle = '#f2c94c';
@@ -124,11 +122,12 @@ export function cardFaceTexture(card: Card, char: Character, isNew: boolean): TH
   ctx.fillText(`${card.id} · 스타터팩`, 44, 656);
   ctx.textAlign = 'right';
   ctx.font = 'bold 56px sans-serif';
+  const right = W - 44;
   ctx.lineWidth = 6;
   ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-  ctx.strokeText(card.rarity, W - 44, 640);
-  ctx.fillStyle = card.rarity === 'RR' ? gradient(ctx, ['#ff5f6d', '#ffc371', '#7cf29b', '#5ec8ff'], W - 160, 0, W - 40, 0) : RARITY_COLOR[card.rarity];
-  ctx.fillText(card.rarity, W - 44, 640);
+  ctx.strokeText(card.rarity, right, 640);
+  ctx.fillStyle = gradient(ctx, RARITY_COLOR[card.rarity], right - ctx.measureText(card.rarity).width, 0, right, 0);
+  ctx.fillText(card.rarity, right, 640);
   return texture(c);
 }
 
