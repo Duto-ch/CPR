@@ -52,7 +52,13 @@ class PreviewPacks extends PackGenerator {
 }
 
 const profile = loadProfile();
-const save = () => localStorage.setItem(PROFILE_KEY, JSON.stringify(profile.toSave()));
+const save = () => {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile.toSave()));
+  } catch {
+    // storage blocked or full (e.g. a sandboxed frame): progress lasts until the tab closes instead of crashing the run
+  }
+};
 const scene = new Scene3D(document.getElementById('scene') as HTMLCanvasElement);
 const audio = new AudioDirector();
 const fx = new Fx(scene, document.getElementById('fx')!);
