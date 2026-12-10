@@ -171,6 +171,23 @@ export function cardArtTexture(card: Card, char: Character): THREE.CanvasTexture
   return texture(c);
 }
 
+const thumbs = new Map<string, string>();
+/** Small picture of the card (art under the frame) for the binder and the counter, as a cached data URL. */
+export function cardThumb(card: Card, char: Character, isNew: boolean): string {
+  const key = `${card.id}${isNew ? '+new' : ''}`;
+  let url = thumbs.get(key);
+  if (!url) {
+    const [c, ctx] = canvas(W / 4, Math.round(H / 4));
+    for (const t of [cardArtTexture(card, char), cardFaceTexture(card, char, isNew)]) {
+      ctx.drawImage(t.image as HTMLCanvasElement, 0, 0, c.width, c.height);
+      t.dispose();
+    }
+    url = c.toDataURL();
+    thumbs.set(key, url);
+  }
+  return url;
+}
+
 let back: THREE.CanvasTexture | undefined;
 export function cardBackTexture(): THREE.CanvasTexture {
   if (back) return back;

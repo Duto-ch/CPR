@@ -1,7 +1,7 @@
 import type { CardId, Goods } from '../data/schema.ts';
 import { Binder, QSA } from './binder.ts';
 import type { GameData } from './data.ts';
-import type { HandCard } from './events.ts';
+import type { CounterItem, HandCard, TablePack } from './events.ts';
 import { Market } from './market.ts';
 import { Rng } from './rng.ts';
 import { GoodsRack, Shelf } from './shop.ts';
@@ -15,6 +15,8 @@ export class Run {
   tickets = 0;
   status: RunStatus = 'playing';
   hand: HandCard[] = [];          // cards of the opened pack, revealed front first
+  counter: CounterItem[] = [];    // put up for sale; sold all at once when the stage is settled
+  table: TablePack[] = [];        // unopened packs: free ones each stage, bought ones; kept until opened
   comboTickets = 0;               // earned this stage, paid at settlement
   merchantVisits = 0;
   offer: Goods[] = [];

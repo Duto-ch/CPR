@@ -25,10 +25,10 @@ const hold = (c: StageController, id = 'ST-001') => { c.run.hand = [{ card: id a
 describe('shelf and settlement', () => {
   it('pack price climbs x1.5 per pack bought; stock runs out after 5', () => {
     const { c, r } = game({ money: 1e6 });
-    r.shelf.freeLeft = 0;
     const prices: number[] = [];
-    while (c.canBuyPack) { prices.push(c.packPrice); c.buyPack(); r.hand = []; }
+    while (c.canBuyPack) { prices.push(c.packPrice); c.buyPack(); }
     expect(prices).toEqual([5, 7.5, 11.25, 16.875, 25.3125]);
+    expect(r.table).toHaveLength(3 + 5);
   });
 
   it('settling pays the quota, adds interest on the rest, and pays tickets per unbought pack', () => {
@@ -48,13 +48,27 @@ describe('shelf and settlement', () => {
     expect([r.status, r.stage]).toEqual(['playing', 4]);
   });
 
-  it('a run ends when the quota can no longer be reached', () => {
+  it('settling short of the quota is refused; the run ends once nothing left can make it', () => {
     const { c, r, profile } = game({ stage: 2, money: 0 });
-    r.shelf.freeLeft = 0;
+    expect(c.canSettle).toBe(false);
+    expect(() => c.settle()).toThrow();
+    r.table = [];
     hold(c);
-    c.sell();
+    c.store(); // a binder card still counts: it could go on the counter
     expect(r.status).toBe('gameOver');
     expect([profile.runsPlayed, profile.bestStage]).toEqual([1, 1]);
+  });
+
+  it('no game over while a pack is left on the table or can be bought', () => {
+    const { c, r } = game({ stage: 2, money: 0 });
+    hold(c);
+    c.toCounter();
+    expect(r.status).toBe('playing'); // 3 free packs on the table
+    r.table = [];
+    r.money = c.packPrice;
+    hold(c);
+    c.toCounter();
+    expect(r.status).toBe('playing');
   });
 
   it('paying the $1T quota at stage 25 clears the run', () => {
@@ -84,9 +98,10 @@ describe('QSA', () => {
 
   it('a run that never reaches stage 4 keeps it locked', () => {
     const { c, profile } = game({ stage: 3, money: 0 });
-    c.run.shelf.freeLeft = 0;
+    c.run.table = [];
     hold(c);
-    c.sell(); // game over at stage 3
+    c.toCounter(); // short of the quota with nothing left: game over at stage 3
+    expect(c.run.status).toBe('gameOver');
     expect(profile.gradingTutorialDone).toBe(false);
     expect(new StageController(data, profile, new EventBus(), 2).gradingOpen).toBe(false);
   });
@@ -100,7 +115,7 @@ describe('QSA', () => {
     const { c, r } = game({ tutorialDone: true, money: 1000 });
     hold(c, 'ST-001');
     c.submitGrading(c.store());
-    expect(() => c.sell(0)).toThrow(/QSA/);
+    expect(() => c.toCounter(0)).toThrow(/QSA/);
     c.settle();
     const slab = r.binder.item(0);
     expect(slab.state).toBe('slab');
@@ -109,8 +124,9 @@ describe('QSA', () => {
     expect(() => c.register('album-R0', 0, 0)).toThrow();
     const p = c.quote(0);
     expect(p.total).toBeCloseTo(card('ST-001').price * r.market.quote('ST-001' as CardId) * slab.grade.mult);
-    c.sell(0);
+    c.toCounter(0);
     expect(r.binder.storage).toHaveLength(0);
+    expect(c.quoteCounter(0).total).toBeCloseTo(p.total); // still a slab on the counter
   });
 
   it('storage holds 8 cards (stored or out at QSA)', () => {
@@ -118,6 +134,69 @@ describe('QSA', () => {
     for (let i = 0; i < 8; i++) { hold(c); c.store(); }
     hold(c);
     expect(() => c.store()).toThrow();
+  });
+});
+
+describe('counter', () => {
+  it('cards on the counter are paid only at settlement, all at once', () => {
+    const { c, r } = game({ money: 100 });
+    hold(c);
+    const p = c.quote().total;
+    c.toCounter();
+    expect(r.money).toBe(100);
+    expect(c.projectedMoney).toBeCloseTo(100 + p);
+    expect(c.canSettle).toBe(true);
+    c.settle();
+    expect(r.counter).toHaveLength(0);
+    expect(r.money).toBeCloseTo((100 + p - 20) * 1.1);
+  });
+
+  it('the counter total counts mastery each sale adds, and reading it leaves the book alone', () => {
+    const { c, r } = game({ money: 100 });
+    ['ST-001', 'ST-002', 'ST-003', 'ST-004'].forEach((id, slot) => { hold(c, id); c.register('album-R0', slot); });
+    const mult = r.binder.book.get('album-R0').mult;
+    for (let k = 0; k < 2; k++) { hold(c, 'ST-001'); c.toCounter(); }
+    const each = c.quoteCounter(0).total;
+    const total = c.counterValue;
+    expect(total).toBeGreaterThan(2 * each);
+    expect(r.binder.book.get('album-R0').mult).toBe(mult);
+    c.settle();
+    expect(r.money).toBeCloseTo((100 + total - 20) * 1.1);
+  });
+
+  it('a counter card can go back to the binder, then up for sale again', () => {
+    const { c, r } = game();
+    hold(c);
+    c.toCounter();
+    const i = c.storeFromCounter(0);
+    expect(r.counter).toHaveLength(0);
+    expect(r.binder.item(i).state).toBe('stored');
+    c.toCounter(i);
+    expect([r.binder.storage.length, r.counter.length]).toEqual([0, 1]);
+  });
+});
+
+describe('table packs', () => {
+  it('free packs and bought packs wait on the table; the player picks which to open', () => {
+    const bus = new EventBus();
+    const opened: boolean[] = [];
+    bus.on('packOpened', (e) => opened.push(e.bought));
+    const c = new StageController(data, new Profile(), bus, 1);
+    const r = c.run;
+    r.money = 100;
+    expect(r.table).toHaveLength(3);
+    const i = c.buyPack();
+    expect([i, r.table.length, r.hand.length]).toEqual([3, 4, 0]);
+    c.openPack(i);
+    expect([r.table.length, r.hand.length, opened]).toEqual([3, 7, [true]]);
+    c.buyPack(); // allowed mid-pack: it only goes on the table
+    expect(r.table).toHaveLength(4);
+  });
+
+  it('unopened packs stay on the table into the next stage', () => {
+    const { c, r } = game({ money: 100 });
+    c.settle();
+    expect(r.table).toHaveLength(6);
   });
 });
 

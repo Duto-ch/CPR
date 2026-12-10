@@ -77,15 +77,17 @@ function newRun(): void {
   ctrl = new StageController(data, profile, bus, seed, packs);
   if (import.meta.env.DEV && query.has('god')) {
     ctrl.run.goods.add({ id: 'preview-god', name: '미리보기', star: 1, effect: { type: 'firstPackGodChance', chance: 1 } });
-    ctrl.run.shelf.freeLeft = 0;
     ctrl.run.money = Math.max(ctrl.run.money, 1000);
   }
   hud.bind(ctrl, director, profile);
   director.bind(ctrl);
 }
 hud.onNewRun = newRun;
+// the HUD panels change size (fonts load, binder pockets fill in, goods add pockets): reframe the table around them
+const reframe = new ResizeObserver(() => scene.resize());
+for (const id of ['top', 'binder', 'actions']) reframe.observe(document.getElementById(id)!);
 
-// Left click = sell, right click = binder menu; on touch, swipe right = sell, swipe left = menu (GDD 8).
+// Click a table pack = open it; left click = card onto the counter, right click = binder menu; on touch, swipe right = counter, swipe left = menu (GDD 8).
 const canvas = scene.renderer.domElement;
 let down: { x: number; y: number } | undefined;
 addEventListener('pointerdown', () => audio.unlock());
@@ -96,14 +98,20 @@ canvas.addEventListener('pointerup', (e) => {
   down = undefined;
   if (director.busy) return director.skip();
   if (Math.abs(dx) > 60 && ctrl.front) {
-    return dx > 0 ? hud.act(() => ctrl.sell()) : hud.openCardMenu('hand', innerWidth / 2 - 120, innerHeight / 2);
+    return dx > 0 ? hud.act(() => ctrl.toCounter()) : hud.openCardMenu('hand', innerWidth / 2 - 120, innerHeight / 2);
   }
-  if (ctrl.front) hud.act(() => ctrl.sell());
-  else if (ctrl.run.shelf.freeLeft > 0) hud.act(() => ctrl.openPack());
+  if (ctrl.front) return hud.act(() => ctrl.toCounter());
+  const pack = director.packAt(e.clientX, e.clientY);
+  if (pack >= 0) hud.act(() => ctrl.openPack(pack));
+});
+canvas.addEventListener('pointermove', (e) => {
+  const pack = ctrl.front ? -1 : director.packAt(e.clientX, e.clientY);
+  director.hover(pack);
+  canvas.style.cursor = pack >= 0 ? 'pointer' : '';
 });
 canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  down = undefined; // touch long-press: the finger lifting after the menu opens is not a sell
+  down = undefined; // touch long-press: the finger lifting after the menu opens must not also move the card
   hud.openCardMenu('hand', e.clientX, e.clientY);
 });
 addEventListener('pagehide', save);

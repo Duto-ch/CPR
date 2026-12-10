@@ -2,7 +2,7 @@ import type { Card, Grade } from '../data/schema.ts';
 import type { OpenSlot } from './comboBook.ts';
 import type { GameData } from './data.ts';
 import type { Effects } from './effects.ts';
-import type { EventBus, HandCard, Source } from './events.ts';
+import type { CounterItem, EventBus, HandCard, Source } from './events.ts';
 import { PackGenerator } from './packGenerator.ts';
 import { PriceCalculator, type PriceBreakdown } from './price.ts';
 import type { Profile } from './profile.ts';
@@ -40,14 +40,26 @@ export class StageController {
   get front(): HandCard | undefined { return this.run.hand[0]; }
   get packPrice(): number { return this.run.shelf.price(this.quota, this.data.economy, this.fx); }
 
+  /** A bought pack goes onto the table, so buying is allowed mid-pack too. */
   get canBuyPack(): boolean {
     const r = this.run;
-    return r.status === 'playing' && !r.hand.length && r.shelf.inStock(this.fx) && r.money >= this.packPrice;
+    return r.status === 'playing' && r.shelf.inStock(this.fx) && r.money >= this.packPrice;
   }
 
+  /** Once per stage, with the pack done and the counter covering the quota. */
   get canSettle(): boolean {
     const r = this.run;
-    return r.status === 'playing' && !r.hand.length && r.money >= this.quota;
+    return r.status === 'playing' && !r.hand.length && this.projectedMoney >= this.quota;
+  }
+
+  /** Exactly what settlement's sales will pay. */
+  get counterValue(): number {
+    return this.saleValue(this.run.counter);
+  }
+
+  /** Money after settlement's sales, before the quota is paid. */
+  get projectedMoney(): number {
+    return this.run.money + this.counterValue;
   }
 
   /** Grading is open this stage (the first submission may be the free tutorial). */
@@ -68,42 +80,58 @@ export class StageController {
   /** Current sale price of a card, step by step (no randomness). */
   quote(from: Source = 'hand'): PriceBreakdown {
     const { card, isNew, grade } = this.resolve(from);
-    const r = this.run;
-    return this.prices.price(card, { market: r.market, book: r.binder.book, fx: this.fx, isNew, grade });
+    return this.priceOf({ card: card.id, isNew, grade });
+  }
+
+  quoteCounter(index: number): PriceBreakdown {
+    return this.priceOf(this.counterItem(index));
   }
 
   // --- packs ---
 
-  openPack(): void {
+  /** Opens the chosen table pack. */
+  openPack(index = 0): void {
     const r = this.run;
-    this.expect(r.status === 'playing' && !r.hand.length && r.shelf.freeLeft > 0, 'no free pack to open');
-    r.shelf.freeLeft--;
-    this.deal(false, false);
+    const pack = r.table[index];
+    this.expect(r.status === 'playing' && !r.hand.length && !!pack, 'no such pack on the table');
+    r.table.splice(index, 1);
+    this.deal(index, pack!.god, pack!.bought);
   }
 
-  buyPack(): void {
+  /** Puts a pack on the table. Returns its table index. */
+  buyPack(): number {
     this.expect(this.canBuyPack, 'cannot buy a pack');
     const r = this.run;
     const price = this.packPrice;
     r.money -= price;
     r.shelf.bought++;
-    this.bus.emit({ type: 'packBought', price, stockLeft: this.fx.stock - r.shelf.bought });
     const fx = this.fx;
     const god = (r.shelf.bought === 1 && r.rng.next() < fx.godFirst) || r.rng.next() < this.data.packs.godRate * fx.godMult;
-    this.deal(god, true);
+    r.table.push({ bought: true, god });
+    this.bus.emit({ type: 'packBought', price, stockLeft: fx.stock - r.shelf.bought });
+    return r.table.length - 1;
   }
 
   // --- card actions ---
 
-  sell(from: Source = 'hand'): PriceBreakdown {
-    const price = this.quote(from);
-    const r = this.run;
-    r.money += price.total;
-    r.binder.book.recordSale(price.card, this.fx, this.data.economy.masteryGrowth);
+  /** Front card or a binder card (stored or slab) -> the counter. Nothing is paid until settlement. */
+  toCounter(from: Source = 'hand'): void {
+    const { card, isNew, grade } = this.resolve(from);
     this.take(from);
-    this.bus.emit({ type: 'cardSold', price, from });
+    this.run.counter.push(grade ? { card: card.id, isNew, grade } : { card: card.id, isNew });
+    this.bus.emit({ type: 'cardToCounter', card: card.id, from });
     this.after();
-    return price;
+  }
+
+  /** Counter -> a binder storage pocket. Returns the pocket index. */
+  storeFromCounter(index: number): number {
+    const r = this.run;
+    const it = this.counterItem(index);
+    this.expect(r.status === 'playing' && r.binder.hasRoom(this.fx.storageSlots), 'cannot store');
+    r.counter.splice(index, 1);
+    const pocket = r.binder.storage.push(it.grade ? { card: it.card, state: 'slab', grade: it.grade } : { card: it.card, state: 'stored', isNew: it.isNew }) - 1;
+    this.bus.emit({ type: 'cardStored', card: it.card, index: pocket, from: 'counter' });
+    return pocket;
   }
 
   /** Returns true when the combo is completed. */
@@ -130,7 +158,7 @@ export class StageController {
     this.expect(r.status === 'playing' && !!h && r.binder.hasRoom(this.fx.storageSlots), 'cannot store');
     r.hand.shift();
     const index = r.binder.storage.push({ card: h!.card, state: 'stored', isNew: h!.isNew }) - 1;
-    this.bus.emit({ type: 'cardStored', card: h!.card, index });
+    this.bus.emit({ type: 'cardStored', card: h!.card, index, from: 'hand' });
     this.after();
     return index;
   }
@@ -153,17 +181,26 @@ export class StageController {
 
   // --- settlement and merchant ---
 
+  /** Sells everything on the counter, then pays the quota. */
   settle(): void {
     this.expect(this.canSettle, 'cannot settle');
     const r = this.run;
     const fx = this.fx;
     const quota = this.quota;
+    let sales = 0;
+    for (const it of r.counter.splice(0)) {
+      const price = this.priceOf(it);
+      sales += price.total;
+      r.binder.book.recordSale(price.card, fx, this.data.economy.masteryGrowth);
+      this.bus.emit({ type: 'cardSold', price, money: r.money + sales });
+    }
+    r.money += sales; // summed as saleValue() sums, so money >= quota exactly when canSettle said so
     const interest = (r.money - quota) * fx.interest;
     r.money = r.money - quota + interest;
     const tickets = fx.settleTickets + fx.unboughtTickets * Math.max(0, fx.stock - r.shelf.bought) + r.comboTickets;
     r.tickets += tickets;
     r.comboTickets = 0;
-    this.bus.emit({ type: 'stageSettled', paid: quota, interest, tickets });
+    this.bus.emit({ type: 'stageSettled', paid: quota, interest, tickets, money: r.money });
     if (r.stage === this.lastStage) return this.endRun(true);
     if (this.data.economy.merchant.afterStages.includes(r.stage)) {
       r.status = 'merchant';
@@ -214,13 +251,14 @@ export class StageController {
 
   private startStage(): void {
     const r = this.run;
-    r.shelf.restock(this.fx);
+    r.shelf.restock();
+    for (let i = 0; i < this.fx.freePacks; i++) r.table.push({ bought: false, god: false }); // unopened ones stay from earlier stages
     r.market.roll(this.data.cards, this.fx, r.rng);
     for (const { index, grade } of r.qsa.deliver(r.binder, r.rng)) {
       this.bus.emit({ type: 'slabDelivered', index, card: r.binder.item(index).card, grade });
     }
     this.bus.emit({ type: 'marketRolled' });
-    this.bus.emit({ type: 'stageStarted', stage: r.stage, quota: this.quota, freePacks: r.shelf.freeLeft });
+    this.bus.emit({ type: 'stageStarted', stage: r.stage, quota: this.quota, freePacks: this.fx.freePacks });
     if (this.tutorialPending) this.bus.emit({ type: 'tutorialStarted', kind: 'grading' });
   }
 
@@ -229,7 +267,7 @@ export class StageController {
     this.startStage();
   }
 
-  private deal(god: boolean, bought: boolean): void {
+  private deal(index: number, god: boolean, bought: boolean): void {
     const r = this.run;
     r.hand = this.packs.generate(god, this.fx, r.rng).map((card) => {
       const isNew = !r.seen.has(card);
@@ -237,7 +275,7 @@ export class StageController {
       this.profile.collection.add(card);
       return { card, isNew };
     });
-    this.bus.emit({ type: 'packOpened', cards: r.hand, god, bought });
+    this.bus.emit({ type: 'packOpened', index, cards: r.hand, god, bought });
     this.after();
   }
 
@@ -256,30 +294,56 @@ export class StageController {
     throw new Error('that card is out at QSA');
   }
 
+  /** Sells `items` in order on the real book (each sale raises mastery for the next), then rolls the book back. */
+  private saleValue(items: readonly CounterItem[]): number {
+    const book = this.run.binder.book;
+    const mults = book.states.map((s) => s.mult);
+    let sum = 0;
+    for (const it of items) {
+      const price = this.priceOf(it);
+      sum += price.total;
+      book.recordSale(price.card, this.fx, this.data.economy.masteryGrowth);
+    }
+    book.states.forEach((s, i) => { s.mult = mults[i]!; });
+    return sum;
+  }
+
+  private priceOf(it: CounterItem): PriceBreakdown {
+    const r = this.run;
+    return this.prices.price(this.data.card.get(it.card)!, { market: r.market, book: r.binder.book, fx: this.fx, isNew: it.isNew, grade: it.grade });
+  }
+
+  private counterItem(index: number): CounterItem {
+    const it = this.run.counter[index];
+    this.expect(!!it, `no counter item ${index}`);
+    return it!;
+  }
+
   private take(from: Source): void {
     if (from === 'hand') this.run.hand.shift();
     else this.run.binder.storage.splice(from, 1);
   }
 
-  /** Reveals the next card, or ends the run when the quota can no longer be reached. */
+  /** Reveals the next card, or ends the run when no pack is left to open or buy and selling every card can't make the quota. */
   private after(): void {
     const r = this.run;
     const h = r.hand[0];
     if (h) return this.bus.emit({ type: 'cardRevealed', card: h.card, isNew: h.isNew });
-    if (r.status !== 'playing' || r.money >= this.quota || r.shelf.freeLeft > 0) return;
-    if (r.shelf.inStock(this.fx) && r.money >= this.packPrice) return;
-    if (r.binder.storage.some((it) => it.state !== 'grading')) return;
-    this.endRun(false);
+    if (r.status !== 'playing' || r.table.length || this.canBuyPack) return;
+    const binder: CounterItem[] = r.binder.storage.flatMap((it) =>
+      it.state === 'stored' ? [{ card: it.card, isNew: it.isNew }] : it.state === 'slab' ? [{ card: it.card, isNew: false, grade: it.grade }] : []);
+    const best = r.money + this.saleValue([...r.counter, ...binder]);
+    if (best < this.quota) this.endRun(false, this.quota - best);
   }
 
-  private endRun(cleared: boolean): void {
+  private endRun(cleared: boolean, shortBy?: number): void {
     const r = this.run;
     r.status = cleared ? 'cleared' : 'gameOver';
     const stagesCleared = cleared ? this.lastStage : r.stage - 1;
     this.profile.runsPlayed++;
     this.profile.bestStage = Math.max(this.profile.bestStage, stagesCleared);
     if (cleared) this.profile.clears++;
-    this.bus.emit({ type: 'runEnded', cleared, stagesCleared });
+    this.bus.emit(shortBy === undefined ? { type: 'runEnded', cleared, stagesCleared } : { type: 'runEnded', cleared, stagesCleared, shortBy });
   }
 
   private goodsDef(id: string) {

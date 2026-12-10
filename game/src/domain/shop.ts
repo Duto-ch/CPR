@@ -3,13 +3,11 @@ import type { GameData } from './data.ts';
 import { foldEffects, type Effects } from './effects.ts';
 import type { Rng } from './rng.ts';
 
-/** This stage's free packs and the pack shelf (capped stock, price climbs with each pack bought). */
+/** The pack shelf: capped stock, price climbs with each pack bought this stage. */
 export class Shelf {
-  freeLeft = 0;
   bought = 0;
 
-  restock(fx: Effects): void {
-    this.freeLeft = fx.freePacks;
+  restock(): void {
     this.bought = 0;
   }
 

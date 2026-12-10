@@ -1,7 +1,7 @@
 // shortcut: every cue is synthesized with Web Audio oscillators and noise; swap in recorded sounds at M5 (sound polish).
 export type Cue =
   | 'flip' | 'chime' | 'arp3' | 'coin' | 'hit' | 'choir' | 'drop' | 'fanfare' | 'hum' | 'thunder'
-  | 'freeze' | 'crack' | 'shatter' | 'tear' | 'whoosh' | 'tang' | 'god' | 'shimmer' | 'stage' | 'complete';
+  | 'freeze' | 'crack' | 'shatter' | 'tear' | 'whoosh' | 'tang' | 'god' | 'shimmer' | 'stage' | 'complete' | 'cash';
 
 export class AudioDirector {
   muted = false;
@@ -48,6 +48,7 @@ export class AudioDirector {
       case 'shatter': this.noise(0, 0.6, v * 1.4, 5000); [0, 3, 7].forEach((s, i) => this.tone(n(s + 24), i * 0.05, 0.5, 'sine', v * 0.4)); break;
       case 'tear': this.noise(0, 0.25, v, 2500); break;
       case 'whoosh': this.noise(0, 0.18, v * 0.4, 1200); break;
+      case 'cash': this.tone(n(step + 19), 0, 0.05, 'square', v * 0.3); this.tone(n(step + 26), 0.03, 0.14, 'triangle', v * 0.8); break;
       case 'tang': this.tone(n(step), 0, 0.12, 'triangle', v); this.tone(n(step + 12), 0, 0.08, 'sine', v * 0.4); break;
       case 'god': [0, 4, 7, 11, 14, 19, 23, 26].forEach((s, i) => this.tone(n(s), i * 0.09, 0.6, 'sine', v * 0.7)); break;
       case 'shimmer': [12, 16, 19, 24].forEach((s, i) => this.tone(n(s + 12), i * 0.05, 0.3, 'sine', v * 0.35)); break;

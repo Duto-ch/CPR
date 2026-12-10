@@ -50,6 +50,10 @@ export class Scene3D {
   readonly ticker = new Ticker();
   readonly background = new THREE.Color('#151a26');
   zoom = 0;                       // 0..1, pushes the camera in a little
+  /** Keeps the revealed card clear of the HUD: `band()` gives the free screen rows (px) for it; `y`, `z`, `height` place the card in the world. */
+  focus?: { band: () => [number, number]; y: number; z: number; height: number };
+  /** World y (z = 0) at the middle of that band when the camera had to move for it: table packs gather there. */
+  focusY?: number;
   private distance = 10;
   private lift = 0;                // portrait: aim lower so the cards sit above the bottom panels
   private shakeAmp = 0;
@@ -75,7 +79,8 @@ export class Scene3D {
     this.shakeAmp = Math.max(this.shakeAmp, amount);
   }
 
-  private resize(): void {
+  /** Frames the table for the window size and the HUD around it (call again when the HUD changes size). */
+  resize(): void {
     const w = innerWidth;
     const h = innerHeight;
     this.renderer.setSize(w, h);
@@ -84,6 +89,22 @@ export class Scene3D {
     const portrait = this.camera.aspect < 1;
     this.distance = Math.max(4.8 / t, (portrait ? 3.6 : 6.4) / t / this.camera.aspect); // landscape fits 12.8 x 9.6
     this.lift = portrait ? -0.34 * this.distance * t : 0;
+    this.focusY = undefined;
+    const f = this.focus;
+    if (f) {
+      const [top, bottom] = f.band();
+      const ppu = (d: number) => h / (2 * d * t);   // px per world unit at z = 0
+      const grow = (d: number) => d / (d - f.z);   // perspective: the card sits nearer the camera
+      const k = grow(this.distance) * ppu(this.distance);
+      const center = h / 2 - (f.y - this.lift) * k;
+      // portrait: always centre the card in the band; landscape: only when the default view runs it into the HUD
+      if (portrait || center - (f.height / 2) * k < top || center + (f.height / 2) * k > bottom) {
+        this.distance = Math.max(this.distance, f.z + (f.height * h) / (2 * t * 0.94 * Math.max(40, bottom - top)));
+        const mid = (top + bottom) / 2;
+        this.lift = f.y - (h / 2 - mid) / (grow(this.distance) * ppu(this.distance));
+        this.focusY = this.lift + (h / 2 - mid) / ppu(this.distance);
+      }
+    }
     this.camera.updateProjectionMatrix();
   }
 

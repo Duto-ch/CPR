@@ -3,7 +3,7 @@ import type { OpenSlot } from '../domain/comboBook.ts';
 import type { GameData } from '../domain/data.ts';
 import type { StageController } from '../domain/stageController.ts';
 
-/** Same policy as the Python balance sim (design/balance_sim.py v0.7). */
+/** Policy of the Python balance sim (design/balance_sim.py v0.7), on v0.13 rules: packs wait on the table, cards go on the counter and sell at settlement. */
 export interface BotOptions {
   skilled: boolean;          // false: sells everything, never registers or grades
   grading: boolean;          // skilled only
@@ -30,43 +30,55 @@ export function playRun(c: StageController, data: GameData, o: BotOptions): void
 function playStage(c: StageController, data: GameData, o: BotOptions): void {
   const r = c.run;
   const stage = r.stage;
-  for (let i = r.binder.storage.length - 1; i >= 0; i--) if (r.binder.item(i).state === 'slab') c.sell(i);
-  let packEv = 0; // running estimate of one pack's sale value this stage
+  const s: StageState = { pending: 0, packEv: 0 };
+  for (let i = r.binder.storage.length - 1; i >= 0; i--) {
+    if (r.binder.item(i).state === 'slab') { s.pending += c.quote(i).total; c.toCounter(i); }
+  }
   while (r.status === 'playing' && r.stage === stage) {
-    if (r.shelf.freeLeft > 0) c.openPack();
+    const projected = r.money + s.pending;
+    if (r.table.length) c.openPack();
     else {
       if (!c.canBuyPack) break;
-      if (r.money >= c.quota && c.packPrice > o.buyFrac * (r.money - c.quota)) break;
-      c.buyPack();
+      if (projected >= c.quota && c.packPrice > o.buyFrac * (projected - c.quota)) break;
+      c.openPack(c.buyPack());
     }
-    const before = r.money;
-    while (r.hand.length && r.status === 'playing') playCard(c, data, o, packEv);
-    const gain = r.money - before;
-    packEv = packEv === 0 ? gain : 0.7 * packEv + 0.3 * gain;
+    const before = r.money + s.pending;
+    while (r.hand.length && r.status === 'playing') playCard(c, data, o, s);
+    const gain = r.money + s.pending - before;
+    s.packEv = s.packEv === 0 ? gain : 0.7 * s.packEv + 0.3 * gain;
   }
   if (c.canSettle) c.settle();
-  else if (r.status === 'playing') throw new Error(`bot stuck at stage ${stage}`); // the domain should have ended the run
+  else if (r.status === 'playing') throw new Error(`bot stuck at stage ${stage}`); // short with nothing left: the domain should have ended the run
 }
 
-function playCard(c: StageController, data: GameData, o: BotOptions, packEv: number): void {
+/** `pending`: what the counter will fetch at settlement (the bot's running sum of quotes). */
+interface StageState { pending: number; packEv: number }
+
+function playCard(c: StageController, data: GameData, o: BotOptions, s: StageState): void {
   const r = c.run;
-  const gap = c.quota * (1 + o.reserve) - r.money;
+  const gap = c.quota * (1 + o.reserve) - (r.money + s.pending);
   const slots = o.skilled ? c.openSlots() : [];
-  if (slots.length && (gap <= 0 || r.shelf.freeLeft * packEv >= 1.5 * gap)) {
+  if (slots.length && (gap <= 0 || r.table.length * s.packEv >= 1.5 * gap)) {
     const best = slots.reduce((a, b) => (score(b) > score(a) ? b : a));
     c.register(best.state.def.id, best.slot);
     return;
   }
   if (o.skilled && o.grading && c.gradingOpen) {
-    if (c.tutorialPending) return void c.submitGrading(c.store());
+    if (c.tutorialPending) {
+      const i = c.store();
+      if (r.status === 'playing') c.submitGrading(i); // storing the last card can end a run that can't make the quota
+      return;
+    }
     const v = c.quote().total;
-    if (r.binder.hasRoom(c.fx.storageSlots) && v >= o.gradeMin * c.quota
-      && r.money - data.grading.feeRate * v >= c.quota * (1 + o.gradeReserve)) {
+    const fee = data.grading.feeRate * v;
+    if (r.binder.hasRoom(c.fx.storageSlots) && v >= o.gradeMin * c.quota && r.money >= fee
+      && r.money + s.pending - fee >= c.quota * (1 + o.gradeReserve)) {
       c.submitGrading(c.store());
       return;
     }
   }
-  c.sell();
+  s.pending += c.quote().total;
+  c.toCounter();
 }
 
 const score = (s: OpenSlot) => s.state.def.baseMult / s.state.emptySlots;
