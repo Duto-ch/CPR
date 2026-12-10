@@ -30,7 +30,7 @@ interface MenuOption { label: string; sub?: string; disabled?: boolean; action: 
 
 /** DOM overlay: numbers, buttons, the card menu, the sale rollup and banners. Commands go straight to the controller. */
 export class Hud {
-  speed = 1;
+  speed = 1.5;
   onNewRun = () => {};
   /** This pointerdown only closed the card menu: the table click must not also sell. */
   dismissed = false;
@@ -54,14 +54,14 @@ export class Hud {
     $('buy').onclick = () => this.act(() => this.ctrl.buyPack());
     $('settle').onclick = () => this.act(() => this.ctrl.settle());
     for (const b of $('speed').querySelectorAll<HTMLButtonElement>('button')) {
-      b.onclick = () => this.setSpeed(Number(b.dataset.speed) || Infinity);
+      b.onclick = () => this.setSpeed(Number(b.dataset.speed));
     }
     addEventListener('pointerdown', (e) => {
       const menu = $('menu');
       this.dismissed = !menu.hidden && !menu.contains(e.target as Node);
       if (this.dismissed) this.closeMenu();
     }, true);
-    this.setSpeed(1);
+    this.setSpeed(this.speed);
   }
 
   bind(ctrl: StageController, director: RevealDirector, profile: Profile): void {
@@ -93,7 +93,7 @@ export class Hud {
     this.speed = speed;
     this.ticker.speed = speed;
     for (const b of $('speed').querySelectorAll<HTMLButtonElement>('button')) {
-      b.classList.toggle('on', (Number(b.dataset.speed) || Infinity) === speed);
+      b.classList.toggle('on', Number(b.dataset.speed) === speed);
     }
   }
 
@@ -291,6 +291,7 @@ export class Hud {
       this.refresh();
     };
     el.hidden = false;
+    el.querySelector('button')!.focus(); // keyboard: Enter goes on
   }
 
   private renderPockets(busy: boolean): void {
