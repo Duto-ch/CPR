@@ -104,14 +104,14 @@ export class Hud {
     const c = this.ctrl;
     if (!c.front) return this.hideHint();
     const seen = new Set<string>();
-    const parts = [`<b>판매가 ${fmt(c.quote().total)}</b>`];
+    const combos: string[] = [];
     for (const { state } of c.openSlots()) {
       if (seen.has(state.def.id)) continue;
       seen.add(state.def.id);
       const total = state.def.slots.length;
-      parts.push(`<span class="${state.emptySlots === 1 ? 'near' : ''}">${state.def.name} ${total - state.emptySlots}/${total}</span>`);
+      combos.push(`<span class="${state.emptySlots === 1 ? 'near' : ''}">${state.def.name} <small>${total - state.emptySlots}/${total}</small></span>`);
     }
-    $('hint').innerHTML = parts.join('');
+    $('hint').innerHTML = `<b><small>판매가</small> ${fmt(c.quote().total)}</b>${combos.length ? `<div class="combos">${combos.join('')}</div>` : ''}`;
     $('hint').classList.add('show');
   }
 
@@ -169,7 +169,7 @@ export class Hud {
     const card = this.data.card.get(price.card)!;
     const name = this.data.characters.find((ch) => ch.id === card.char)!.name;
     const el = $('rollup');
-    el.innerHTML = `<div class="r-name">${name} <small>${card.rarity}</small></div><div class="r-lines"><div>기본가 ${fmt(price.base)}</div></div><div class="r-total">${fmt(price.base)}</div>`;
+    el.innerHTML = `<div class="r-name">${name} <small>${card.rarity}</small></div><div class="r-lines"><div>${fmt(price.base)} <span>기본가</span></div></div><div class="r-total">${fmt(price.base)}</div>`;
     el.classList.add('show');
     const lines = el.querySelector('.r-lines')!;
     const total = el.querySelector<HTMLElement>('.r-total')!;

@@ -4,26 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>스타터팩 — 카드팩 로그라이크</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Gothic+Coding:wght@400;700&display=swap" />
   </head>
   <body>
     <canvas id="scene"></canvas>
     <div id="fx"></div>
     <header id="top">
-      <div class="stat"><span>스테이지</span><b id="stage"></b></div>
-      <div class="stat quota"><span>납부금</span><b id="quota"></b><div class="bar"><i id="bar"></i></div></div>
-      <div class="stat"><span>보유금</span><b id="money"></b></div>
-      <div class="stat"><span>티켓</span><b id="tickets"></b></div>
+      <section id="bill" aria-label="이번 스테이지 납부금">
+        <div class="paper">
+          <p class="bill-head"><span>스테이지</span> <b id="stage"></b></p>
+          <p class="bill-due"><span>납부금</span> <b id="quota"></b></p>
+          <div class="bar"><i id="bar"></i></div>
+        </div>
+      </section>
+      <section id="wallet" aria-label="보유금과 티켓">
+        <p class="cash"><span>보유금</span> <b id="money"></b></p>
+        <p class="ticket"><span>티켓</span> <b id="tickets"></b></p>
+      </section>
       <div id="speed" role="group" aria-label="연출 속도">
         <button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="0">스킵</button>
       </div>
     </header>
     <div id="hint"></div>
     <aside id="binder"><h3>바인더 · 보관</h3><div id="pockets"></div></aside>
-    <aside id="sale"><h3>판매대</h3><div id="rollup"></div></aside>
+    <aside id="sale"><div class="paper"><h3>판매 영수증</h3><div id="rollup"></div></div></aside>
     <nav id="actions">
       <button id="open"></button><button id="buy"></button><button id="settle" class="primary"></button>
     </nav>
-    <p id="help">좌클릭 판매 · 우클릭 바인더 · 연출 중 클릭하면 스킵 · 터치: 오른쪽으로 밀면 판매, 왼쪽으로 밀면 바인더</p>
+    <p id="help"><span class="mouse"><kbd>좌클릭</kbd> 판매 <kbd>우클릭</kbd> 바인더 <kbd>연출 중 클릭</kbd> 스킵</span><span class="touch"><kbd>→ 밀기</kbd> 판매 <kbd>← 밀기</kbd> 바인더 <kbd>연출 중 탭</kbd> 스킵</span></p>
     <div id="menu" hidden></div>
     <div id="banner"></div>
     <div id="modal" hidden></div>
