@@ -72,6 +72,7 @@ export class Hud {
     this.hideHint();
     this.lastFill = Infinity;
     this.money = ctrl.run.money;
+    this.moneyId++; // the last run's count-up must not land on the new run's money
     $('money').textContent = fmt(this.money);
     this.refresh();
   }

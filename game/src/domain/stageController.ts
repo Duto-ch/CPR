@@ -188,7 +188,7 @@ export class StageController {
     const fx = this.fx;
     const quota = this.quota;
     let sales = 0;
-    for (const it of r.counter.splice(0)) {
+    for (const it of this.saleOrder(r.counter.splice(0))) {
       const price = this.priceOf(it);
       sales += price.total;
       r.binder.book.recordSale(price.card, fx, this.data.economy.masteryGrowth);
@@ -294,18 +294,23 @@ export class StageController {
     throw new Error('that card is out at QSA');
   }
 
-  /** Sells `items` in order on the real book (each sale raises mastery for the next), then rolls the book back. */
+  /** Sells `items` as settlement would on the real book (each sale raises mastery for the next), then rolls the book back. */
   private saleValue(items: readonly CounterItem[]): number {
     const book = this.run.binder.book;
     const mults = book.states.map((s) => s.mult);
     let sum = 0;
-    for (const it of items) {
+    for (const it of this.saleOrder(items)) {
       const price = this.priceOf(it);
       sum += price.total;
       book.recordSale(price.card, this.fx, this.data.economy.masteryGrowth);
     }
     book.states.forEach((s, i) => { s.mult = mults[i]!; });
     return sum;
+  }
+
+  /** Cheapest first: a sale raises the combo mastery of the cards sold after it, so the dear ones get the raise whatever order they went up in. */
+  private saleOrder(items: readonly CounterItem[]): CounterItem[] {
+    return [...items].sort((a, b) => this.priceOf(a).total - this.priceOf(b).total);
   }
 
   private priceOf(it: CounterItem): PriceBreakdown {

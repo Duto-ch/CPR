@@ -164,6 +164,19 @@ describe('counter', () => {
     expect(r.money).toBeCloseTo((100 + total - 20) * 1.1);
   });
 
+  it('settlement pays the same whatever order the cards went up in (cheapest sells first)', () => {
+    const totals = [['ST-004', 'ST-001'], ['ST-001', 'ST-004']].map((order) => {
+      const { c, r } = game({ money: 100 });
+      ['ST-001', 'ST-002', 'ST-003', 'ST-004'].forEach((id, slot) => { hold(c, id); c.register('album-R0', slot); });
+      for (const id of order) { hold(c, id); c.toCounter(); }
+      const total = c.counterValue;
+      c.settle();
+      expect(r.money).toBeCloseTo((100 + total - 20) * 1.1);
+      return total;
+    });
+    expect(totals[0]).toBe(totals[1]);
+  });
+
   it('a counter card can go back to the binder, then up for sale again', () => {
     const { c, r } = game();
     hold(c);
