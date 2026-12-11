@@ -7,7 +7,7 @@ import type { StageController } from '../domain/stageController.ts';
 import type { AudioDirector } from './audio.ts';
 import type { RevealDirector } from './revealDirector.ts';
 import { linear, type Ticker } from './scene3d.ts';
-import { cardThumb } from './textures.ts';
+import { cardThumb, RARITY_COLOR } from './textures.ts';
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 });
 export const fmt = (v: number) => (Math.abs(v) < 1000 ? `$${v.toFixed(2)}` : `$${compact.format(v)}`);
@@ -46,6 +46,7 @@ export class Hud {
   private lastFill = Infinity;   // quota bar share at the last refresh: the bill twitches when it rises
   private money = 0;             // on display: follows the replayed events, so a settlement counts up sale by sale
   private moneyId = 0;
+  private pipId = 0;             // bumps when the hint changes: pip sounds of an older hint are dropped
   private flights: Promise<void>[] = []; // sale money still in the air
   private dex = new Set<CardId>(); // cards ever revealed, on display: the profile already has the pack's unrevealed ones
 
@@ -223,10 +224,15 @@ export class Hud {
     this.flights = [];
   }
 
-  /** Under the revealed card: its sale price and the combos it could join (GDD 8 족보 하이라이트). */
-  showHint(): void {
+  /** Under the revealed card: its rarity pips, sale price and the combos it could join (GDD 8 족보 하이라이트). `fresh`: just revealed, the pips pop in one by one. */
+  showHint(fresh = false): void {
     const c = this.ctrl;
     if (!c.front) return this.hideHint();
+    const rarity = this.data.card.get(c.front.card)!.rarity;
+    const rank = this.data.rarities.find((r) => r.id === rarity)!.order + 1;
+    const pips = this.data.rarities.map((_, i) => `<i style="--i:${i}"${i < rank ? ' class="on"' : ''}></i>`).join('');
+    const id = ++this.pipId;
+    if (fresh) for (let i = 0; i < rank; i++) setTimeout(() => { if (id === this.pipId) this.audio.cue('pip', 0.7, i); }, 100 + 70 * i);
     const seen = new Set<string>();
     const combos: string[] = [];
     for (const { state } of c.openSlots()) {
@@ -235,7 +241,7 @@ export class Hud {
       const total = state.def.slots.length;
       combos.push(`<span class="${state.emptySlots === 1 ? 'near' : ''}">${state.def.name} <small>${total - state.emptySlots}/${total}</small></span>`);
     }
-    $('hint').innerHTML = `<b><small>판매가</small> ${fmt(c.quote().total)}</b>${combos.length ? `<div class="combos">${combos.join('')}</div>` : ''}`;
+    $('hint').innerHTML = `<div class="pips${fresh ? ' fresh' : ''}" style="--c:${RARITY_COLOR[rarity][0]}">${pips}</div><b><small>판매가</small> ${fmt(c.quote().total)}</b>${combos.length ? `<div class="combos">${combos.join('')}</div>` : ''}`;
     $('hint').classList.add('show');
   }
 
@@ -251,7 +257,7 @@ export class Hud {
       const r = $(id).getBoundingClientRect();
       if (r.right > innerWidth * 0.32 && r.left < innerWidth * 0.68) top = Math.max(top, r.bottom + 6);
     }
-    return [top, floor - 8 - 104]; // 104: the price tag and up to three lines of combos
+    return [top, floor - 8 - 130]; // 130: the rarity pips, the price tag and up to three lines of combos
   }
 
   /** Screen position (-1..1) of the sale counter or the binder panel: where a card flies to. */
@@ -261,6 +267,7 @@ export class Hud {
   }
 
   hideHint(): void {
+    this.pipId++; // pips still to ring stay quiet
     $('hint').classList.remove('show');
   }
 

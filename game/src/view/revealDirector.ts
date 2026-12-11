@@ -8,13 +8,17 @@ import { CardView } from './cardView.ts';
 import type { Fx } from './fx.ts';
 import { fmt, type Hud } from './hud.ts';
 import { GRReveal, TierReveal, type IRevealEffect } from './reveal.ts';
-import { easeInOut, linear, type Scene3D } from './scene3d.ts';
+import { easeInOut, linear, TIME, type Scene3D } from './scene3d.ts';
 import { CARD_H, glowTexture, packTexture } from './textures.ts';
 
 const STACK = new THREE.Vector3(0, 0.55, 0);
 const REVEAL = new THREE.Vector3(0, 0.25, 2);
 const TABLE_SCALE = 0.62; // unopened packs lying on the table
 const OFF_Y = -14;       // below the bottom edge, portrait included
+/** A pack waiting to be cut open: the span cut so far (0..1 across, lo < 0 before the first touch), the pointer, and whether it finishes by itself. */
+type Cut = { pack: PackView; lo: number; hi: number; at: number; auto: boolean };
+const CUT_Y = 1.59;        // pack-local height of the cut line: the strip's lower edge
+const RIM = new Set<Rarity>(['SR', 'SSR', 'UR', 'GR']); // deeper in the stack these show a rainbow edge
 const LOCK: Partial<Record<Rarity, number>> = { SR: 0.5, SSR: 0.8, UR: 1.2, GR: 1.6 }; // seconds of ignored clicks after the reveal
 
 /** A sealed pack with a tear strip on top. */
@@ -55,6 +59,7 @@ export class RevealDirector {
   private running = false;
   private stack: CardView[] = [];     // stack[0] = the front card (domain hand[0])
   private pack?: PackView;            // the one being opened
+  private cut?: Cut; // waiting to be cut open: span 0..1 cut so far (lo < 0: not started)
   private table: PackView[] = [];     // mirrors the domain's run.table
   private tableUp = false;            // spread out and pickable (no card out)
   private readonly raycaster = new THREE.Raycaster();
@@ -84,6 +89,15 @@ export class RevealDirector {
       const card = this.stack[0];
       if (card?.revealed && !this.busy) card.group.rotation.set((e.clientY / innerHeight - 0.5) * 0.24, (e.clientX / innerWidth - 0.5) * 0.24, 0);
     });
+    // rares deeper in the stack glow at the edge, all in one shifting rainbow so the tier stays a surprise
+    scene.ticker.add(() => {
+      this.stack.forEach((v, i) => {
+        v.rim.visible = i > 0 && RIM.has(v.card.rarity);
+        v.rim.material.color.setHSL((TIME.value * 0.4 + i * 0.08) % 1, 1, 0.6);
+        v.rim.material.opacity = 0.75 + 0.25 * Math.sin(TIME.value * 5);
+      });
+      return false;
+    });
     this.effects = {
       C: new TierReveal('C'), U: new TierReveal('U'), R: new TierReveal('R'), RR: new TierReveal('RR'),
       SR: new TierReveal('SR'), SSR: new TierReveal('SSR'), UR: new TierReveal('UR'), GR: new GRReveal(),
@@ -94,6 +108,32 @@ export class RevealDirector {
     return performance.now() < this.lockUntil;
   }
 
+  /** The pack is out and waits to be cut open. */
+  get tearing(): boolean {
+    return !!this.cut;
+  }
+
+  /** Dragging over the pack: the cut runs along under the pointer; most of the way across tears it. */
+  cutTo(clientX: number): void {
+    const cut = this.cut;
+    if (!cut || cut.auto) return;
+    const edge = (x: number) => ((cut.pack.group.localToWorld(new THREE.Vector3(x, CUT_Y, 0)).project(this.scene.camera).x + 1) * innerWidth) / 2;
+    const left = edge(-1.4);
+    const u = THREE.MathUtils.clamp((clientX - left) / (edge(1.4) - left), 0, 1);
+    const before = cut.hi - cut.lo;
+    if (cut.lo < 0) cut.lo = cut.hi = u;
+    cut.lo = Math.min(cut.lo, u);
+    cut.hi = Math.max(cut.hi, u);
+    cut.at = u;
+    if (Math.floor((cut.hi - cut.lo) * 8) > Math.floor(before * 8)) this.audio.cue('tick', 0.4); // zip
+    if (cut.hi - cut.lo >= 0.9) cut.auto = true;
+  }
+
+  /** Click, lift or Enter while the pack waits: the cut runs the rest of the way by itself. */
+  finishCut(): void {
+    if (this.cut) this.cut.auto = true;
+  }
+
   get busy(): boolean {
     return this.running || this.queue.length > 0;
   }
@@ -102,6 +142,7 @@ export class RevealDirector {
   reset(): void {
     this.ctrl = undefined;
     this.queue.length = 0;
+    this.finishCut();
     for (const c of this.stack) c.dispose();
     this.stack = [];
     this.pack?.dispose();
@@ -279,6 +320,9 @@ export class RevealDirector {
       this.scene.scene.add(v.group);
       return v;
     });
+    await this.cutOpen(pack);
+    this.stack = views; // rare edges glow from here on, as the cards rise out of the pack
+    this.turned = 0;
     this.audio.cue('tear');
     await ticker.tween(0.3, (t) => {
       pack.strip.position.set(1.4 * t, 1.77 + 1.6 * t, 0);
@@ -296,8 +340,55 @@ export class RevealDirector {
     await ticker.tween(0.25, (t) => views.forEach((v, i) => {
       v.group.position.set(i * 0.03 * t, STACK.y + 1.6 * (1 - t) - i * 0.03 * t, (0.2 - i * 0.02) * t);
     }), easeInOut);
-    this.stack = views;
-    this.turned = 0;
+    if (views.some((v, i) => i > 0 && RIM.has(v.card.rarity))) await ticker.wait(0.4); // a beat to notice a glowing edge before the first card comes up
+  }
+
+  /** The pack waits until it is cut open; before that a spark runs along the cut line to show where. */
+  private cutOpen(pack: PackView): Promise<void> {
+    const { ticker } = this.scene;
+    if (ticker.speed === Infinity) return Promise.resolve();
+    const mesh = (w: number, h: number, color: string, map?: THREE.Texture) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+        color, map, transparent: true, depthWrite: false, ...(map ? { blending: THREE.AdditiveBlending } : {}),
+      }));
+      m.position.set(0, CUT_Y, 0.1);
+      pack.group.add(m);
+      return m;
+    };
+    const halo = mesh(1, 0.6, '#ff9d2e', glowTexture());
+    const core = mesh(1, 0.04, '#ffc93c'); // gold: white would vanish on the silver pack
+    const spark = mesh(0.8, 0.8, '#fff2c4', glowTexture());
+    const cut: Cut = { pack, lo: -1, hi: -1, at: 0, auto: false };
+    this.cut = cut;
+    let clock = 0;
+    return new Promise((resolve) => ticker.add((dt) => {
+      clock += dt;
+      if (ticker.speed === Infinity) cut.auto = true; // skipped
+      if (cut.auto) {
+        if (cut.lo < 0) cut.lo = cut.hi = 0;
+        cut.lo = Math.max(0, cut.lo - dt * 7);
+        cut.hi = Math.min(1, cut.hi + dt * 7);
+        cut.at = cut.hi;
+      }
+      const started = cut.lo >= 0;
+      for (const m of [halo, core]) {
+        m.scale.x = 2.8 * (started ? Math.max(0.01, cut.hi - cut.lo) : 1);
+        m.position.x = started ? 2.8 * ((cut.lo + cut.hi) / 2 - 0.5) : 0;
+      }
+      core.material.opacity = started ? 1 : 0.35 + 0.25 * Math.sin(clock * 6);
+      halo.material.opacity = started ? 1 : 0;
+      spark.position.x = 2.8 * ((started ? cut.at : (clock * 0.7) % 1) - 0.5);
+      spark.scale.setScalar(1 + 0.25 * Math.sin(clock * 24));
+      if (cut.lo > 0 || cut.hi < 1) return false;
+      this.cut = undefined;
+      for (const m of [halo, core, spark]) {
+        m.removeFromParent();
+        m.geometry.dispose();
+        m.material.dispose();
+      }
+      resolve();
+      return true;
+    }));
   }
 
   private async reveal(): Promise<void> {
@@ -320,7 +411,7 @@ export class RevealDirector {
     card.revealed = true;
     this.lockUntil = performance.now() + 1000 * (LOCK[rarity] ?? 0);
     this.hud.collect(card.card.id);
-    this.hud.showHint();
+    this.hud.showHint(true);
   }
 
   /** Front card flies to the sale counter or the binder panel. */

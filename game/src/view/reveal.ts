@@ -2,7 +2,7 @@ import type { Rarity } from '../data/schema.ts';
 import type { AudioDirector, Cue } from './audio.ts';
 import type { CardView } from './cardView.ts';
 import type { Fx } from './fx.ts';
-import { easeInOut, linear, type Scene3D } from './scene3d.ts';
+import { easeInOut, linear, type Scene3D, type Ticker } from './scene3d.ts';
 import { RARITY_COLOR } from './textures.ts';
 
 export interface RevealContext {
@@ -34,6 +34,7 @@ interface TierStyle {
   burst?: { colors: string[]; count: number; confetti?: boolean };
   stop?: number;                               // hit-stop at the impact (real seconds)
   vibe?: number | number[];                    // phone vibration at the impact (ms)
+  glare?: boolean;                             // a light band sweeps across the face as it lands
 }
 
 /**
@@ -69,13 +70,16 @@ export const TIER_STYLES: Record<Exclude<Rarity, 'GR'>, TierStyle> = {
   U: { cue: 'chime', glow: '#4cff8a' },
   R: { cue: 'arp3', pre: 'leak', glow: '#4aa3ff', pulse: 0.16 },
   RR: { cue: 'coin', pre: 'shake', glow: '#ffffff', zoom: 0.6, stop: 0.04 },
-  SR: { cue: 'hit', pre: 'rays', silhouette: true, glow: '#b9a2ec', shake: 0.08, stamp: true, stop: 0.07, vibe: 30, // light lavender, as the frame
+  SR: { cue: 'hit', pre: 'rays', silhouette: true, glow: '#b9a2ec', shake: 0.08, stamp: true, stop: 0.07, vibe: 30, glare: true, // light lavender, as the frame
     burst: { colors: ['#b9a2ec', '#e6dbfb', '#d3c2f6'], count: 70 } },
-  SSR: { cue: 'choir', glow: '#d9b8ff', flash: 0.85, stamp: true, stop: 0.11, vibe: 60, // pastel holo, as the frame
+  SSR: { cue: 'choir', glow: '#d9b8ff', flash: 0.85, stamp: true, stop: 0.11, vibe: 60, glare: true, // pastel holo, as the frame
     burst: { colors: ['#ffd1f2', '#c6f4ff', '#fff6b8', '#d3c6ff', '#bff7e1'], count: 150 } },
-  UR: { cue: 'drop', pre: 'storm', spin: true, glow: '#c9b6ff', foil: 0.3, flash: 0.6, shake: 0.14, stamp: true, stop: 0.16, vibe: [80, 40, 140],
+  UR: { cue: 'drop', pre: 'storm', spin: true, glow: '#c9b6ff', foil: 0.3, flash: 0.6, shake: 0.14, stamp: true, stop: 0.16, vibe: [80, 40, 140], glare: true,
     burst: { colors: ['#ff5f6d', '#ffc371', '#7cf29b', '#5ec8ff', '#c9b6ff'], count: 170, confetti: true } },
 };
+
+/** A light band sweeps diagonally across the card face. */
+const glare = (card: CardView, ticker: Ticker) => ticker.tween(0.45, (t) => { card.fx.glare.value = -0.3 + 1.6 * t; }, linear);
 
 /** C..UR: one parametrized reveal. Timing comes from rarities.json, style from TIER_STYLES. */
 export class TierReveal implements IRevealEffect {
@@ -127,6 +131,7 @@ export class TierReveal implements IRevealEffect {
       card.group.scale.setScalar(base * 1.12);
     }
     if (s.vibe) navigator.vibrate?.(s.vibe);
+    if (s.glare) void glare(card, ticker);
     if (s.flash) void ctx.fx.flash('#ffffff', s.flash * k);
     if (s.pulse) void ctx.fx.flash(s.glow!, s.pulse * k, 0.3);
     if (s.shake) ctx.scene.shake(s.shake * k);
@@ -185,6 +190,7 @@ export class GRReveal implements IRevealEffect {
     audio.cue('fanfare');
     ctx.scene.shake(0.16);
     void fx.stamp('GR', RARITY_COLOR.GR[0]);
+    void glare(card, ticker);
     void fx.pillar(at, '#f2c94c', 2.2);
     fx.burst({ at, count: 220, colors: ['#f2c94c', '#ffe08a', '#b8862b'], rain: true, life: 2.4, size: 0.2, gravity: 2 });
     await ticker.tween(0.6, (t) => {

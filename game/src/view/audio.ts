@@ -1,7 +1,7 @@
 // shortcut: every cue is synthesized with Web Audio oscillators and noise; swap in recorded sounds at M5 (sound polish).
 export type Cue =
   | 'flip' | 'tick' | 'chime' | 'arp3' | 'coin' | 'hit' | 'choir' | 'drop' | 'fanfare' | 'hum' | 'thunder'
-  | 'promo' | 'freeze' | 'crack' | 'shatter' | 'tear' | 'whoosh' | 'tang' | 'god' | 'shimmer' | 'stage' | 'complete' | 'cash';
+  | 'promo' | 'freeze' | 'crack' | 'shatter' | 'tear' | 'whoosh' | 'tang' | 'god' | 'shimmer' | 'stage' | 'complete' | 'cash' | 'pip';
 
 const n = (semis: number) => 440 * 2 ** (semis / 12); // semitones from A4
 const SCALE = [3, 5, 7, 8, 10, 12, 14, 15, 17, 19];    // C major from C5: each card of a pack turns one note higher
@@ -57,6 +57,7 @@ export class AudioDirector {
         this.bell(n(SCALE[step % SCALE.length]), 0.01, 0.12, v * 0.55);
         break;
       case 'tick': this.noise(0, 0.04, v * 0.6, 3500, 'highpass'); this.tone(900, 0, 0.05, 'sine', v * 0.4, 0.002, 600); break;
+      case 'pip': this.bell(n(SCALE[step % SCALE.length] + 12), 0, 0.12, v * 0.45); this.noise(0, 0.03, v * 0.3, 6000, 'highpass'); break; // rarity pips, one note higher each
       case 'chime': this.bell(n(19), 0, 0.3, v); this.bell(n(24), 0.07, 0.4, v * 0.8); break;
       case 'arp3':
         [7, 12, 16, 19].forEach((s, i) => this.bell(n(s), i * 0.06, 0.35, v * 0.8));

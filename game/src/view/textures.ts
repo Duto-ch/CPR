@@ -6,6 +6,7 @@ import type { Attr, Card, Character, Rarity } from '../data/schema.ts';
 
 export const CARD_W = 2.5;
 export const CARD_H = 3.49; // 63 x 88 mm
+export const RIM_PAD = 0.1; // world units of edge glow around a rare card in the stack
 const W = 512;
 const H = 715;
 export const ART_WINDOW = { x: 34, y: 92, w: W - 68, h: 470 };
@@ -284,6 +285,16 @@ export const glowTexture = () => once('glow', (ctx, w, h) => {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 });
+
+/** Card-shaped white glow with a soft edge RIM_PAD wide: a rare card's rim in the stack. */
+export const rimTexture = () => once('rim', (ctx, w, h) => {
+  const pad = (w * RIM_PAD) / (CARD_W + 2 * RIM_PAD);
+  ctx.shadowColor = '#fff';
+  ctx.shadowBlur = pad * 1.2;
+  ctx.fillStyle = '#fff';
+  roundRect(ctx, pad, pad, w - 2 * pad, h - 2 * pad, pad * 1.3);
+  ctx.fill();
+}, 256, Math.round((256 * (CARD_H + 2 * RIM_PAD)) / (CARD_W + 2 * RIM_PAD)));
 
 /** Light rays leaking from behind a card. */
 export const raysTexture = () => once('rays', (ctx, w, h) => {

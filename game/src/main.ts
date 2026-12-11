@@ -89,13 +89,19 @@ for (const id of ['top', 'binder', 'actions']) reframe.observe(document.getEleme
 
 // Click a table pack = open it; left click = card onto the counter, right click = binder menu; on touch, swipe right = counter, swipe left = menu (GDD 8).
 const canvas = scene.renderer.domElement;
-let down: { x: number; y: number } | undefined;
+let down: { x: number; y: number; cut?: boolean } | undefined; // cut: this press cut the pack open, so lifting it does nothing more
 addEventListener('pointerdown', () => audio.unlock());
-canvas.addEventListener('pointerdown', (e) => { down = hud.dismissed ? undefined : { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerdown', (e) => {
+  down = hud.dismissed ? undefined : { x: e.clientX, y: e.clientY, cut: director.tearing };
+  if (down?.cut) director.cutTo(e.clientX);
+});
 canvas.addEventListener('pointerup', (e) => {
   if (!down || e.button === 2) return;
   const dx = e.clientX - down.x;
+  const cut = down.cut;
   down = undefined;
+  if (director.tearing) return director.finishCut(); // a tap tears it too
+  if (cut) return;
   if (director.locked) return;
   if (director.busy) return director.skip();
   if (Math.abs(dx) > 60 && ctrl.front) {
@@ -106,6 +112,10 @@ canvas.addEventListener('pointerup', (e) => {
   if (pack >= 0) hud.act(() => ctrl.openPack(pack));
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (down && director.tearing) { // the pack being opened: drag across it to cut
+    down.cut = true;
+    director.cutTo(e.clientX);
+  }
   const pack = ctrl.front ? -1 : director.packAt(e.clientX, e.clientY);
   director.hover(pack);
   canvas.style.cursor = pack >= 0 ? 'pointer' : '';
@@ -125,6 +135,7 @@ addEventListener('keydown', (e) => {
   }
   if ((e.key !== 'Enter' && e.key !== ' ') || e.target instanceof HTMLButtonElement) return; // a focused button handles its own
   e.preventDefault();
+  if (director.tearing) return director.finishCut();
   if (director.locked) return;
   if (director.busy) return director.skip();
   hud.go();
