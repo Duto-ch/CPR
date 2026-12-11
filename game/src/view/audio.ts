@@ -1,7 +1,7 @@
 // shortcut: every cue is synthesized with Web Audio oscillators and noise; swap in recorded sounds at M5 (sound polish).
 export type Cue =
   | 'flip' | 'tick' | 'chime' | 'arp3' | 'coin' | 'hit' | 'choir' | 'drop' | 'fanfare' | 'hum' | 'thunder'
-  | 'freeze' | 'crack' | 'shatter' | 'tear' | 'whoosh' | 'tang' | 'god' | 'shimmer' | 'stage' | 'complete' | 'cash';
+  | 'promo' | 'freeze' | 'crack' | 'shatter' | 'tear' | 'whoosh' | 'tang' | 'god' | 'shimmer' | 'stage' | 'complete' | 'cash';
 
 const n = (semis: number) => 440 * 2 ** (semis / 12); // semitones from A4
 const SCALE = [3, 5, 7, 8, 10, 12, 14, 15, 17, 19];    // C major from C5: each card of a pack turns one note higher
@@ -96,6 +96,14 @@ export class AudioDirector {
         [24, 28, 31, 36].forEach((s, i) => this.bell(n(s), 0.7 + i * 0.09, 1.2, v * 0.6));
         this.sparkle(0.7, 20, v);
         break;
+      case 'promo': { // the face-down glow climbs a rarity: a brighter chord each step
+        const r = [3, 7, 10, 15, 19][Math.min(step, 4)];
+        this.noise(0, 0.25, v * 0.8, 400, 'bandpass', 3000 + step * 1000);
+        this.stab([r - 12, r - 8, r - 5], 0, 0.3, v * 0.4);
+        this.bell(n(r + 12), 0.02, 0.4, v * 0.6);
+        this.sparkle(0.05, 2 + step * 2, v);
+        break;
+      }
       case 'hum': this.tone(n(-21), 0, 0.5, 'sine', v * 0.6, 0.2, n(-16)); break;
       case 'thunder': this.thump(0, v * 1.2); this.noise(0, 1.0, v * 1.4, 300); break;
       case 'freeze': this.tone(1760, 0, 0.5, 'sine', v * 0.5, 0.005, 220); this.noise(0, 0.5, v * 0.4, 8000, 'highpass', 2000); break;

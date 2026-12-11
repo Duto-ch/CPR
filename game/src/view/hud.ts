@@ -86,7 +86,7 @@ export class Hud {
     const go = $('go') as HTMLButtonElement;
     const c = this.ctrl;
     const kind = go.dataset.kind;
-    if (!go.disabled) this.act(() => (kind === 'counter' ? c.toCounter() : kind === 'open' ? c.openPack(0) : kind === 'buy' ? c.buyPack() : c.settle()));
+    if (!go.disabled && !this.director.locked) this.act(() => (kind === 'counter' ? c.toCounter() : kind === 'open' ? c.openPack(0) : kind === 'buy' ? c.buyPack() : c.settle()));
   }
 
   /** A card revealed for the first time ever: the dex count goes up with a bump. */

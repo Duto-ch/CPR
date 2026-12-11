@@ -15,6 +15,7 @@ const STACK = new THREE.Vector3(0, 0.55, 0);
 const REVEAL = new THREE.Vector3(0, 0.25, 2);
 const TABLE_SCALE = 0.62; // unopened packs lying on the table
 const OFF_Y = -14;       // below the bottom edge, portrait included
+const LOCK: Partial<Record<Rarity, number>> = { SR: 0.5, SSR: 0.8, UR: 1.2, GR: 1.6 }; // seconds of ignored clicks after the reveal
 
 /** A sealed pack with a tear strip on top. */
 class PackView {
@@ -60,6 +61,7 @@ export class RevealDirector {
   private lastRarity?: Rarity;
   private streak = 0;
   private turned = 0;                 // cards turned in this pack: each comes up one note higher
+  private lockUntil = 0;              // after a rare, clicks wait a moment so a spam-click can't throw the card away unseen
   private quotaMet = false;
   private readonly effects: Record<Rarity, IRevealEffect>;
   private readonly data: GameData;
@@ -86,6 +88,10 @@ export class RevealDirector {
       C: new TierReveal('C'), U: new TierReveal('U'), R: new TierReveal('R'), RR: new TierReveal('RR'),
       SR: new TierReveal('SR'), SSR: new TierReveal('SSR'), UR: new TierReveal('UR'), GR: new GRReveal(),
     };
+  }
+
+  get locked(): boolean {
+    return performance.now() < this.lockUntil;
   }
 
   get busy(): boolean {
@@ -311,6 +317,7 @@ export class RevealDirector {
       seconds: this.data.rarities.find((r) => r.id === rarity)!.revealSeconds,
     });
     card.revealed = true;
+    this.lockUntil = performance.now() + 1000 * (LOCK[rarity] ?? 0);
     this.hud.collect(card.card.id);
     this.hud.showHint();
   }

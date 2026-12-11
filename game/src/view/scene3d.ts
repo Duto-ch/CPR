@@ -11,12 +11,23 @@ export const linear = (t: number) => t;
 export class Ticker {
   speed = 1;
   private readonly tasks = new Set<Task>();
+  private hold = 0; // hit-stop: real seconds left with every animation frozen
+
+  /** Freezes every animation for a beat, as a hit lands. Skipping runs straight through it. */
+  hitStop(seconds: number): void {
+    this.hold = Math.max(this.hold, seconds);
+  }
 
   add(task: Task): void {
     this.tasks.add(task);
   }
 
   update(realDt: number): void {
+    if (this.speed === Infinity) this.hold = 0;
+    if (this.hold > 0) {
+      this.hold -= realDt;
+      return;
+    }
     const dt = this.speed === Infinity ? 1e3 : realDt * this.speed;
     for (const t of [...this.tasks]) if (t(dt)) this.tasks.delete(t);
   }

@@ -96,6 +96,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (!down || e.button === 2) return;
   const dx = e.clientX - down.x;
   down = undefined;
+  if (director.locked) return;
   if (director.busy) return director.skip();
   if (Math.abs(dx) > 60 && ctrl.front) {
     return dx > 0 ? hud.act(() => ctrl.toCounter()) : hud.openCardMenu('hand', innerWidth / 2 - 120, innerHeight / 2);
@@ -124,6 +125,7 @@ addEventListener('keydown', (e) => {
   }
   if ((e.key !== 'Enter' && e.key !== ' ') || e.target instanceof HTMLButtonElement) return; // a focused button handles its own
   e.preventDefault();
+  if (director.locked) return;
   if (director.busy) return director.skip();
   hud.go();
 });
