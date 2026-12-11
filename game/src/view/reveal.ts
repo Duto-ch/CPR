@@ -64,7 +64,7 @@ export class TierReveal implements IRevealEffect {
     const pre = s.pre ? 0.35 * ctx.seconds : 0;
     const flip = s.spin ? 0.45 * ctx.seconds : Math.min(0.3, 0.6 * ctx.seconds);
     const hold = Math.max(0, ctx.seconds - pre - flip);
-    const bg = ctx.scene.background.getStyle();
+    const bg = ctx.scene.scene.backgroundIntensity;
 
     // 1. hint while face down
     if (s.pre === 'leak') {
@@ -77,7 +77,7 @@ export class TierReveal implements IRevealEffect {
       await ticker.tween(pre, (t) => { card.rays.material.opacity = 0.7 * k * t; card.rays.rotation.z = t; });
     } else if (s.pre === 'storm') {
       ctx.audio.cue('thunder', k);
-      await ctx.fx.darken('#020205', pre * 0.4);
+      await ctx.fx.darken(0.1, pre * 0.4);
       await ctx.fx.lightning();
       await ctx.fx.lightning();
     }

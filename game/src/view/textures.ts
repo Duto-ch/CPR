@@ -253,6 +253,16 @@ function once(key: string, draw: (ctx: CanvasRenderingContext2D, w: number, h: n
   return t;
 }
 
+/** The room behind the table: blue, brighter at the top left, deeper toward the bottom right (stretched to the screen, so corner to corner). */
+export const roomTexture = () => once('room', (ctx, w, h) => {
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#4271c4');
+  g.addColorStop(0.5, '#2a4f9e');
+  g.addColorStop(1, '#16306f');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}, 512, 512);
+
 /** Soft white radial glow, tinted by the material color. */
 export const glowTexture = () => once('glow', (ctx, w, h) => {
   const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);

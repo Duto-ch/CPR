@@ -114,7 +114,7 @@ canvas.addEventListener('contextmenu', (e) => {
   down = undefined; // touch long-press: the finger lifting after the menu opens must not also move the card
   hud.openCardMenu('hand', e.clientX, e.clientY);
 });
-// Keyboard: Enter / Space = card onto the counter or open the first table pack (skips an animation), M = card menu, Esc = close it.
+// Keyboard: Enter / Space = the big button (skips an animation), M = card menu, Esc = close it.
 addEventListener('keydown', (e) => {
   if (e.repeat || e.isComposing) return;
   if (e.key === 'Escape') return hud.closeMenu();
@@ -125,8 +125,7 @@ addEventListener('keydown', (e) => {
   if ((e.key !== 'Enter' && e.key !== ' ') || e.target instanceof HTMLButtonElement) return; // a focused button handles its own
   e.preventDefault();
   if (director.busy) return director.skip();
-  if (ctrl.front) hud.act(() => ctrl.toCounter());
-  else if (ctrl.run.table.length) hud.act(() => ctrl.openPack(0));
+  hud.go();
 });
 addEventListener('pagehide', save);
 

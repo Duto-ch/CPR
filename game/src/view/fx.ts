@@ -93,12 +93,11 @@ export class Fx {
     mat.dispose();
   }
 
-  /** Background to `color` and back is the caller's job (UR darkens the room). */
-  darken(color: string, seconds: number): Promise<void> {
-    const bg = this.scene.background;
-    const from = bg.clone();
-    const to = new THREE.Color(color);
-    return this.scene.ticker.tween(seconds, (t) => bg.lerpColors(from, to, t), easeInOut);
+  /** Room light to `level` (1 = normal); back again is the caller's job (UR darkens the room). */
+  darken(level: number, seconds: number): Promise<void> {
+    const room = this.scene.scene;
+    const from = room.backgroundIntensity;
+    return this.scene.ticker.tween(seconds, (t) => { room.backgroundIntensity = from + (level - from) * t; }, easeInOut);
   }
 
   async flash(color: string, peak: number, seconds = 0.35): Promise<void> {

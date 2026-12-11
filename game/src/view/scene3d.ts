@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { roomTexture } from './textures.ts';
 
 type Task = (dt: number) => boolean | void; // return true when finished
 
@@ -48,7 +49,6 @@ export class Scene3D {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   readonly ticker = new Ticker();
-  readonly background = new THREE.Color('#151a26');
   zoom = 0;                       // 0..1, pushes the camera in a little
   /** Keeps the revealed card clear of the HUD: `band()` gives the free screen rows (px) for it; `y`, `z`, `height` place the card in the world. */
   focus?: { band: () => [number, number]; y: number; z: number; height: number };
@@ -62,7 +62,7 @@ export class Scene3D {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.scene.background = this.background;
+    this.scene.background = roomTexture();
     this.resize();
     addEventListener('resize', () => this.resize());
     this.renderer.setAnimationLoop((time) => this.frame(time));

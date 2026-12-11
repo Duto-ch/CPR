@@ -46,6 +46,7 @@ export class Hud {
   private lastFill = Infinity;   // quota bar share at the last refresh: the bill twitches when it rises
   private money = 0;             // on display: follows the replayed events, so a settlement counts up sale by sale
   private moneyId = 0;
+  private dex = new Set<CardId>(); // cards ever revealed, on display: the profile already has the pack's unrevealed ones
 
   constructor(data: GameData, ticker: Ticker, audio: AudioDirector) {
     this.data = data;
@@ -53,6 +54,7 @@ export class Hud {
     this.audio = audio;
     $('buy').onclick = () => this.act(() => this.ctrl.buyPack());
     $('settle').onclick = () => this.act(() => this.ctrl.settle());
+    $('go').onclick = () => this.go();
     for (const b of $('speed').querySelectorAll<HTMLButtonElement>('button')) {
       b.onclick = () => this.setSpeed(Number(b.dataset.speed));
     }
@@ -74,7 +76,25 @@ export class Hud {
     this.money = ctrl.run.money;
     this.moneyId++; // the last run's count-up must not land on the new run's money
     $('money').textContent = fmt(this.money);
+    this.dex = new Set(profile.collection);
+    $('dex').textContent = `${this.dex.size}/${this.data.cards.length}`;
     this.refresh();
+  }
+
+  /** The big button does whatever comes next; Enter presses it too. */
+  go(): void {
+    const go = $('go') as HTMLButtonElement;
+    const c = this.ctrl;
+    const kind = go.dataset.kind;
+    if (!go.disabled) this.act(() => (kind === 'counter' ? c.toCounter() : kind === 'open' ? c.openPack(0) : kind === 'buy' ? c.buyPack() : c.settle()));
+  }
+
+  /** A card revealed for the first time ever: the dex count goes up with a bump. */
+  collect(id: CardId): void {
+    if (this.dex.has(id)) return;
+    this.dex.add(id);
+    $('dex').textContent = `${this.dex.size}/${this.data.cards.length}`;
+    $('dex').animate([{ transform: 'scale(1.7)', color: '#ff3b5c' }, { transform: 'none' }], { duration: 500, easing: 'ease-out' });
   }
 
   get canAct(): boolean {
@@ -118,6 +138,13 @@ export class Hud {
     settle.disabled = busy || !c.canSettle;
     const short = c.quota - projected;
     settle.textContent = short > 0 ? `결산 · ${fmt(short)} 부족` : `결산 −${fmt(c.quota)}`;
+    const go = $('go') as HTMLButtonElement;
+    const kind = c.front ? 'counter' : r.table.length ? 'open' : c.canSettle || !c.canBuyPack ? 'settle' : 'buy';
+    go.dataset.kind = kind;
+    go.textContent = { counter: '계산대로 →', open: `팩 뜯기 · ${r.table.length}`, buy: buy.textContent, settle: settle.textContent }[kind];
+    go.disabled = busy || r.status !== 'playing' || (kind === 'buy' && buy.disabled) || (kind === 'settle' && settle.disabled);
+    buy.hidden = kind === 'buy';
+    settle.hidden = kind === 'settle';
     this.renderPockets(busy);
     this.renderCounter(busy);
   }

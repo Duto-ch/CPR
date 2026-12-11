@@ -76,6 +76,11 @@ export class RevealDirector {
     scene.focus = { band: () => hud.cardBand(), y: REVEAL.y, z: REVEAL.z, height: CARD_H * 1.12 }; // revealed: scaled 1.12
     scene.resize();
     addEventListener('resize', () => { if (this.tableUp) void this.layout(true); }); // after Scene3D's own resize: it was added first
+    // the revealed card leans toward the pointer, up to 7 degrees
+    addEventListener('pointermove', (e) => {
+      const card = this.stack[0];
+      if (card?.revealed && !this.busy) card.group.rotation.set((e.clientY / innerHeight - 0.5) * 0.24, (e.clientX / innerWidth - 0.5) * 0.24, 0);
+    });
     this.effects = {
       C: new TierReveal('C'), U: new TierReveal('U'), R: new TierReveal('R'), RR: new TierReveal('RR'),
       SR: new TierReveal('SR'), SSR: new TierReveal('SSR'), UR: new TierReveal('UR'), GR: new GRReveal(),
@@ -304,6 +309,7 @@ export class RevealDirector {
       seconds: this.data.rarities.find((r) => r.id === rarity)!.revealSeconds,
     });
     card.revealed = true;
+    this.hud.collect(card.card.id);
     this.hud.showHint();
   }
 
