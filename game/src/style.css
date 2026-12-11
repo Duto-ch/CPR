@@ -22,11 +22,6 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; overflow: hidden; background: var(--felt); user-select: none; }
-/* lamp over the table: light falls on the middle, the edges sink into the dark */
-body::after {
-  content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none;
-  background: radial-gradient(ellipse 75% 70% at 50% 42%, transparent 55%, #05070c66 100%);
-}
 p { margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
@@ -83,6 +78,10 @@ b { font-weight: normal; }
 .cash span { font-size: 14px; color: var(--dim); }
 .cash { position: relative; }
 .cash b { font-size: clamp(28px, 3vw, 40px); line-height: 1; color: var(--brass-lt); font-variant-numeric: tabular-nums; transform-origin: 80% 60%; }
+/* a sale's money flying from the receipt into the wallet, coins trailing */
+.fly, .coin { position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none; }
+.fly { font: 26px var(--display); color: var(--brass-lt); white-space: nowrap; text-shadow: 0 2px 6px #000, 0 0 12px #e7b54d99; }
+.coin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, #f2c94c 45%, #a8781c); box-shadow: 0 0 8px #f2c94c99; }
 /* "+$4.70" popping out under the money */
 .cash .gain {
   position: absolute; right: 0; top: 100%; font: normal 20px var(--display); color: #9df0ad; white-space: nowrap; pointer-events: none;

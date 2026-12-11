@@ -46,6 +46,7 @@ export class Hud {
   private lastFill = Infinity;   // quota bar share at the last refresh: the bill twitches when it rises
   private money = 0;             // on display: follows the replayed events, so a settlement counts up sale by sale
   private moneyId = 0;
+  private flights: Promise<void>[] = []; // sale money still in the air
   private dex = new Set<CardId>(); // cards ever revealed, on display: the profile already has the pack's unrevealed ones
 
   constructor(data: GameData, ticker: Ticker, audio: AudioDirector) {
@@ -184,6 +185,42 @@ export class Hud {
         if (i === hops) jolt($('wallet'), 2 + 8 * k, 1 + 4 * k, 260 + 240 * k);
       }, i * 80);
     }
+  }
+
+  /** A sale's money flies in an arc from the receipt into the wallet, coins trailing, and counts up there as it lands. */
+  flyMoney(amount: number, money: number): void {
+    if (reducedMotion()) return this.showMoney(money);
+    const from = ($('rollup').querySelector('.r-total') ?? $('sale')).getBoundingClientRect();
+    const to = $('money').getBoundingClientRect();
+    const [x0, y0, x1, y1] = [from.left + from.width / 2, from.top + from.height / 2, to.left + to.width / 2, to.top + to.height / 2];
+    const bits = Array.from({ length: 5 }, (_, i) => {
+      const el = document.createElement('b');
+      el.className = i ? 'coin' : 'fly';
+      el.textContent = i ? '' : `+${fmt(amount)}`;
+      document.body.append(el);
+      return { el, lag: i * 0.05, side: (Math.random() - 0.5) * 60 };
+    });
+    const lift = 70 + Math.random() * 40;
+    const flight = 0.5;
+    this.flights.push(this.ticker.tween(flight + 0.2, (T) => {
+      for (const b of bits) {
+        const t = Math.min(1, Math.max(0, (T * (flight + 0.2) - b.lag) / flight));
+        const e = t * t; // speeds up into the wallet
+        const x = x0 + (x1 - x0) * e + b.side * Math.sin(t * Math.PI);
+        const y = y0 + (y1 - y0) * e - lift * Math.sin(t * Math.PI);
+        b.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${1 - 0.5 * e})`;
+        b.el.style.opacity = t > 0 && t < 1 ? '1' : '0';
+      }
+    }, linear).then(() => {
+      for (const b of bits) b.el.remove();
+      this.showMoney(money);
+    }));
+  }
+
+  /** Waits for the sale money in the air to land (before the quota goes out). */
+  async landed(): Promise<void> {
+    await Promise.all(this.flights);
+    this.flights = [];
   }
 
   /** Under the revealed card: its sale price and the combos it could join (GDD 8 족보 하이라이트). */

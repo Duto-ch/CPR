@@ -53,10 +53,10 @@ export class CardView {
       vertexShader: vertex, fragmentShader: fragment, transparent,
     }));
     // normal cards: foil (UR and up) only on the frame; crack-ice holo cards will foil the art too (GDD 4-1)
-    this.art = new THREE.Mesh(plane, material(this.own(cardArtTexture(card, char)), false, false));
+    this.art = new THREE.Mesh(plane, material(this.own(cardArtTexture(card, char)), true, false));
     const face = new THREE.Mesh(plane, material(this.own(cardFaceTexture(card, char, isNew)), true));
     face.position.z = 0.004;
-    const back = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: cardBackTexture() }));
+    const back = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: cardBackTexture(), transparent: true }));
     back.rotation.y = Math.PI;
     back.position.z = -0.004;
     const additive = (map: THREE.Texture) => this.own(new THREE.MeshBasicMaterial({

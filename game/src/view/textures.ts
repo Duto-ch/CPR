@@ -49,6 +49,18 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r);
 }
 
+/** Cuts the card's corners round (about 3 mm of 63, as on a real card) and makes the texture. */
+function cardTexture(c: HTMLCanvasElement): THREE.CanvasTexture {
+  const ctx = c.getContext('2d')!;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.fillStyle = '#000';
+  roundRect(ctx, 0, 0, W, H, 26);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  return texture(c);
+}
+
 /** Frame materials from rarities.json: 무광 회색, 은박, 푸른 금속, 금박 장식, 연보라 그라데이션, 홀로 포일, 무지개 테두리, 흑금. */
 function frameFill(ctx: CanvasRenderingContext2D, r: Rarity): string | CanvasGradient {
   switch (r) {
@@ -128,7 +140,7 @@ export function cardFaceTexture(card: Card, char: Character, isNew: boolean): TH
   ctx.strokeText(card.rarity, right, 640);
   ctx.fillStyle = gradient(ctx, RARITY_COLOR[card.rarity], right - ctx.measureText(card.rarity).width, 0, right, 0);
   ctx.fillText(card.rarity, right, 640);
-  return texture(c);
+  return cardTexture(c);
 }
 
 /** Placeholder illustration: attribute gradient and a bust silhouette. Same size as the card so the window lines up. */
@@ -168,7 +180,7 @@ export function cardArtTexture(card: Card, char: Character): THREE.CanvasTexture
     ctx.font = 'bold 22px sans-serif';
     ctx.fillText(card.artVariant, W - 70, 540);
   }
-  return texture(c);
+  return cardTexture(c);
 }
 
 const thumbs = new Map<string, string>();
@@ -215,7 +227,7 @@ export function cardBackTexture(): THREE.CanvasTexture {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('스타터팩', W / 2, H / 2);
-  return (back = texture(c));
+  return (back = cardTexture(c));
 }
 
 let pack: THREE.CanvasTexture | undefined;

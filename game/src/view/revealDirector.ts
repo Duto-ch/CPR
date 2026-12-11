@@ -178,7 +178,7 @@ export class RevealDirector {
         break;
       case 'cardSold': // settlement rings up the counter one card at a time; each sale lands in the wallet
         await this.hud.rollup(e.price);
-        this.hud.showMoney(e.money);
+        this.hud.flyMoney(e.price.total, e.money);
         break;
       case 'cardStored': if (e.from === 'hand') await this.fly('binder'); break;
       case 'comboRegistered': if (e.from === 'hand') await this.fly('binder'); break;
@@ -191,6 +191,7 @@ export class RevealDirector {
         await this.addPacks(1);
         break;
       case 'stageSettled': {
+        await this.hud.landed();
         this.audio.cue('coin');
         this.hud.showMoney(e.money - e.interest); // the quota goes out...
         const banner = this.hud.banner('결산', `납부 ${fmt(e.paid)} · 이자 +${fmt(e.interest)} · 티켓 +${e.tickets}`);
