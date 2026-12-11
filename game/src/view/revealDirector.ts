@@ -12,6 +12,8 @@ import { easeInOut, linear, TIME, type Scene3D } from './scene3d.ts';
 import { CARD_H, glowTexture, packTexture } from './textures.ts';
 
 const STACK = new THREE.Vector3(0, 0.55, 0);
+const YAW = -0.6;  // the stack turns its right side toward the camera, so its thickness shows
+const GAP = 0.09;  // between cards in the stack
 const REVEAL = new THREE.Vector3(0, 0.25, 2);
 const TABLE_SCALE = 0.62; // unopened packs lying on the table
 const OFF_Y = -14;       // below the bottom edge, portrait included
@@ -338,7 +340,8 @@ export class RevealDirector {
     pack.dispose();
     this.pack = undefined;
     await ticker.tween(0.25, (t) => views.forEach((v, i) => {
-      v.group.position.set(i * 0.03 * t, STACK.y + 1.6 * (1 - t) - i * 0.03 * t, (0.2 - i * 0.02) * t);
+      v.group.position.set(-Math.sin(YAW) * GAP * i * t, STACK.y + 1.6 * (1 - t), (0.2 - Math.cos(YAW) * GAP * i) * t); // each one a step back along the turned stack
+      v.group.rotation.y = YAW * t;
     }), easeInOut);
     if (views.some((v, i) => i > 0 && RIM.has(v.card.rarity))) await ticker.wait(0.4); // a beat to notice a glowing edge before the first card comes up
   }
@@ -398,9 +401,11 @@ export class RevealDirector {
     this.streak = rarity === this.lastRarity ? this.streak + 1 : 0;
     this.lastRarity = rarity;
     const from = card.group.position.clone();
+    const yaw = card.group.rotation.y;
     this.audio.cue('flip', 1, this.turned++);
     await this.scene.ticker.tween(0.22, (t) => {
       card.group.position.lerpVectors(from, REVEAL, t);
+      card.group.rotation.y = yaw * (1 - t); // squares up to the player
       card.group.scale.setScalar(1 + 0.12 * t);
     });
     await this.effects[rarity].play(card, {
