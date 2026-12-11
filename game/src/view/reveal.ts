@@ -35,7 +35,7 @@ interface TierStyle {
 }
 
 export const TIER_STYLES: Record<Exclude<Rarity, 'GR'>, TierStyle> = {
-  C: { cue: 'flip', burst: { colors: ['#ffffff'], count: 16 } },
+  C: { cue: 'tick', burst: { colors: ['#ffffff'], count: 16 } },
   U: { cue: 'chime', glow: '#4cff8a' },
   R: { cue: 'arp3', pre: 'leak', glow: '#4aa3ff', pulse: 0.16 },
   RR: { cue: 'coin', pre: 'shake', glow: '#ffffff', zoom: 0.6 },

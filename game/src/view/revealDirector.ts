@@ -59,6 +59,7 @@ export class RevealDirector {
   private readonly raycaster = new THREE.Raycaster();
   private lastRarity?: Rarity;
   private streak = 0;
+  private turned = 0;                 // cards turned in this pack: each comes up one note higher
   private quotaMet = false;
   private readonly effects: Record<Rarity, IRevealEffect>;
   private readonly data: GameData;
@@ -289,6 +290,7 @@ export class RevealDirector {
       v.group.position.set(i * 0.03 * t, STACK.y + 1.6 * (1 - t) - i * 0.03 * t, (0.2 - i * 0.02) * t);
     }), easeInOut);
     this.stack = views;
+    this.turned = 0;
   }
 
   private async reveal(): Promise<void> {
@@ -298,7 +300,7 @@ export class RevealDirector {
     this.streak = rarity === this.lastRarity ? this.streak + 1 : 0;
     this.lastRarity = rarity;
     const from = card.group.position.clone();
-    this.audio.cue('whoosh', 0.4);
+    this.audio.cue('flip', 1, this.turned++);
     await this.scene.ticker.tween(0.22, (t) => {
       card.group.position.lerpVectors(from, REVEAL, t);
       card.group.scale.setScalar(1 + 0.12 * t);
